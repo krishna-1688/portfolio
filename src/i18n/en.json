@@ -113,7 +113,6 @@
     "email": "Email",
     "backToTop": "Back to top",
     "made": "Made in Chennai",
-    "portraits": "Portraits made with Gemini.",
     "fonts": "Type: Clash Display and Satoshi (Fontshare), JetBrains Mono.",
     "settings": "Settings"
   },
@@ -329,7 +328,6 @@
     "langs": "Languages",
     "langsV": "Tamil and English",
     "code": "Code",
-    "credit": "Portraits made with Gemini.",
     "cv": "Download CV",
     "hint": "Hover to see it in dots",
     "portraitAlt": "Portrait of Krishna Kumar",

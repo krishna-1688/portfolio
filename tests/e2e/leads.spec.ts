@@ -61,7 +61,7 @@ test.describe('leads (home)', () => {
     await page.locator('[data-ab-toggle]').scrollIntoViewIfNeeded();
     await page.locator('[data-ab-toggle]').click();
     await expect(page.locator('[data-ab-frame]')).toHaveClass(/dots-on/);
-    await expect(page.locator('#about')).toContainText('Portraits made with Gemini.');
+    await expect(page.locator('body')).not.toContainText('Gemini.');
     await expect(page.locator('#about')).not.toContainText('Download CV');
     await expect(page.locator('#about')).not.toContainText('TODO');
   });
