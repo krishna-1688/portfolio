@@ -8,3 +8,5 @@ scratch/
 screenshots/
 .vercel/
 *.log
+
+.vercel

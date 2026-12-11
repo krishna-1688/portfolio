@@ -11,8 +11,8 @@ export const site = {
   study: 'B.Tech Computer Science, VIT Chennai',
   languages: ['Tamil', 'English'],
   github: 'https://github.com/krishna-1688',
-  whatsapp: 'TODO_WHATSAPP_DIGITS', // digits only with country code, e.g. 9198XXXXXXXX
-  email: 'TODO_EMAIL',
+  whatsapp: '917010526681', // digits only, country code first (India +91)
+  email: 'poongothaisridar@gmail.com',
   domain: 'TODO_DOMAIN', // e.g. https://krishnakumar.in
   cvUrl: null as string | null, // set a PDF path to show "Download CV"
   availability: 'TODO_AVAILABILITY' as string | null, // e.g. "Taking projects from January 2027"; null hides it

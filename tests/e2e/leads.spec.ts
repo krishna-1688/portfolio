@@ -24,10 +24,10 @@ test.describe('leads (home)', () => {
     await form.getByText('Night', { exact: true }).click();
     expect(await desk.getAttribute('style')).not.toBe(before);
     expect(await desk.getAttribute('style')).toContain('#0D1022');
-    // No contact route is configured yet: the idea can be copied instead.
-    await page.locator('[data-sketch-copy]').click();
-    await expect(page.locator('[data-sketch-status]')).toHaveText('Idea copied.');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    // WhatsApp is configured: the button opens it with the idea pre-written.
+    const href = await page.locator('[data-sketch-send]').getAttribute('href');
+    expect(href).toMatch(/^https:\/\/wa\.me\/917010526681\?text=/);
+    expect(decodeURIComponent(href!.split('?text=')[1]!)).toBe(
       'Hi Krishna, I sketched a site for Meera Bakes (Restaurant / café, Night) on your portfolio. Can we talk?');
   });
 
@@ -107,8 +107,11 @@ test.describe('leads (home)', () => {
     await expect(form.locator('input[value="Website design"]')).toBeChecked();
     await form.locator('[data-ct-tab="3"]').click();
 
-    // Only configured routes are offered (none yet); copy always works and closes the kolam.
-    await expect(form.locator('[data-ct-send]')).toHaveCount(0);
+    // Both routes are configured; the links carry the exact message.
+    const wa = form.locator('[data-ct-send="whatsapp"]');
+    const em = form.locator('[data-ct-send="email"]');
+    await expect(wa).toHaveAttribute('href', /^https:\/\/wa\.me\/917010526681\?text=/);
+    await expect(em).toHaveAttribute('href', /^mailto:poongothaisridar@gmail\.com\?subject=Project%20enquiry%20from%20Meera&body=/);
     await form.locator('[data-ct-copy]').click();
     await expect(form.locator('[data-ct-done]')).toHaveText('Message copied.');
     await expect(page.locator('[data-ct-kolam]')).toHaveClass(/is-closed/);
