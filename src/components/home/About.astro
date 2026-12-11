@@ -62,11 +62,11 @@ const facts = [
     box-shadow: 0 0 0 1px var(--rule);
     transition: background-color 500ms ease, border-radius 700ms var(--ease-out-soft);
   }
-  .ab-frame :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 500ms var(--ease-out-soft), filter 600ms ease, transform 1.2s var(--ease-out-soft); }
+  .ab-frame :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 500ms var(--ease-out-soft), transform 1.2s var(--ease-out-soft); }
   .ab-frame:hover :global(img) { transform: scale(1.03); }
   .ab-frame :global(.dots-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms var(--ease-out-soft); touch-action: pan-y; }
   .ab-frame:global(.dots-on) { background: color-mix(in srgb, var(--ground-2) 40%, transparent); border-radius: 48% 48% 24px 24px / 30% 30% 24px 24px; }
-  .ab-frame:global(.dots-on) :global(img) { opacity: 0; filter: blur(6px); }
+  .ab-frame:global(.dots-on) :global(img) { opacity: 0; }
   .ab-frame:global(.dots-on) :global(.dots-canvas) { opacity: 1; }
   .ab-corner { position: absolute; right: 16px; bottom: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--turmeric); box-shadow: 0 0 0 6px color-mix(in srgb, var(--turmeric) 25%, transparent); }
   .ab-cap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; color: var(--dust); font-size: 12px; }

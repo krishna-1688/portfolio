@@ -95,7 +95,7 @@ const data = plots.map((p) => ({ n: pad(p.n), c: `${p.c} ${t.cents}`, f: t[p.f],
     color: var(--p-ink); border-color: var(--p-warn);
     background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--p-warn) 30%, transparent) 0 4px, transparent 4px 9px), var(--p-surface);
   }
-  .ap-plot[data-s='sold'] { background: color-mix(in oklab, var(--p-ink) 16%, var(--p-bg)); color: var(--p-muted); }
+  .ap-plot[data-s='sold'] { background: color-mix(in oklab, var(--p-ink) 16%, var(--p-bg)); color: color-mix(in oklab, var(--p-ink) 84%, var(--p-bg)); }
   .ap-n { font: 600 13px/1 var(--font-body); font-variant-numeric: tabular-nums; }
   .ap-x { position: absolute; right: 5px; bottom: 5px; width: 9px; height: 9px; stroke: currentColor; stroke-width: 1.6; fill: none; }
   .ap-plot:hover { transform: translateY(-2px); }

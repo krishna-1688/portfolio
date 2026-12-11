@@ -7,7 +7,7 @@
  * - Brightens within 120px of the pointer (SVG mask that follows the pointer).
  * - Reduced motion: drawn complete, no head, no glow.
  */
-import { catmullRomPath, type Pt } from './curves';
+import { catmullRomPath, catmullRomSamples, type Pt } from './curves';
 import { onPointer } from './pointer';
 import { reducedMotion, canHoverFx } from './motion';
 
@@ -20,7 +20,8 @@ export function initLine(svg: SVGSVGElement) {
   const still = reducedMotion();
 
   let total = 0, cur = 0, target = 0, raf = 0;
-  let lut: { len: number; y: number }[] = [];
+  // Lookup built from the curve maths (not getPointAtLength, which is very slow on a path this long).
+  let lLen: number[] = [], lX: number[] = [], lY: number[] = [], lMax: number[] = [];
 
   const docTop = (el: Element) => el.getBoundingClientRect().top - host.getBoundingClientRect().top;
   const docLeft = (el: Element) => el.getBoundingClientRect().left - host.getBoundingClientRect().left;
@@ -107,14 +108,16 @@ export function initLine(svg: SVGSVGElement) {
     total = base.getTotalLength();
     base.style.strokeDasharray = glow.style.strokeDasharray = `${total} ${total}`;
 
-    // Lookup: path length → document y (monotonic max so loops don't make the tip jump back).
-    lut = [];
-    let maxY = 0;
-    for (let L = 0; L <= total; L += 10) {
-      const p = base.getPointAtLength(L);
-      maxY = Math.max(maxY, p.y);
-      lut.push({ len: L, y: maxY });
+    // Lookup: path length -> point and (monotonic max) document y, so loops don't make the tip jump back.
+    const samples = catmullRomSamples(pts, false, 0.5, 10);
+    lLen = [0]; lX = [samples[0].x]; lY = [samples[0].y]; lMax = [samples[0].y];
+    let acc = 0;
+    for (let i = 1; i < samples.length; i++) {
+      acc += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
+      lLen.push(acc); lX.push(samples[i].x); lY.push(samples[i].y); lMax.push(Math.max(lMax[i - 1], samples[i].y));
     }
+    const k = acc > 0 ? total / acc : 1; // match the browser's own length so the dash offsets line up
+    for (let i = 0; i < lLen.length; i++) lLen[i] *= k;
     if (still) { cur = target = total; render(); return; }
     measure();
     cur = target;
@@ -122,12 +125,21 @@ export function initLine(svg: SVGSVGElement) {
   }
 
   function lenForY(y: number) {
-    let lo = 0, hi = lut.length - 1;
-    if (!lut.length) return 0;
-    if (y <= lut[0].y) return 0;
-    if (y >= lut[hi].y) return total;
-    while (lo < hi) { const m = (lo + hi) >> 1; if (lut[m].y < y) lo = m + 1; else hi = m; }
-    return lut[lo].len;
+    const hi0 = lLen.length - 1;
+    if (hi0 < 0) return 0;
+    if (y <= lMax[0]) return 0;
+    if (y >= lMax[hi0]) return total;
+    let lo = 0, hi = hi0;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (lMax[m] < y) lo = m + 1; else hi = m; }
+    return lLen[lo];
+  }
+
+  /** Point at a path length, from the lookup (binary search + lerp). */
+  function pointAt(len: number): Pt {
+    let lo = 0, hi = lLen.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (lLen[m] < len) lo = m + 1; else hi = m; }
+    const i = Math.max(1, lo), span = lLen[i] - lLen[i - 1] || 1, f = Math.min(1, Math.max(0, (len - lLen[i - 1]) / span));
+    return { x: lX[i - 1] + (lX[i] - lX[i - 1]) * f, y: lY[i - 1] + (lY[i] - lY[i - 1]) * f };
   }
 
   function measure() {
@@ -139,7 +151,7 @@ export function initLine(svg: SVGSVGElement) {
     const off = Math.max(0, total - cur);
     base.style.strokeDashoffset = glow.style.strokeDashoffset = String(off);
     if (still || cur <= 1) { head.style.opacity = '0'; return; }
-    const p = base.getPointAtLength(Math.min(total, cur));
+    const p = pointAt(Math.min(total, cur));
     head.setAttribute('cx', String(p.x));
     head.setAttribute('cy', String(p.y));
     head.style.opacity = cur >= total - 1 ? '0' : '1';

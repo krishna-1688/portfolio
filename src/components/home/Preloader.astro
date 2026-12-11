@@ -28,7 +28,8 @@ const inK = (x: number, y: number) => x === 0 || (Math.abs(y - (44 - x / 2)) < 1
 <script is:inline>
   (function () {
     var d = document.documentElement, show = false;
-    try { show = !sessionStorage.getItem('pulli-pre') && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    try { show = !sessionStorage.getItem('pulli-pre') && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      && matchMedia('(hover: hover) and (pointer: fine)').matches; /* phones go straight to the site: no splash */ } catch (e) {}
     if (!show) return;
     d.classList.add('pre');
     try { sessionStorage.setItem('pulli-pre', '1'); } catch (e) {}

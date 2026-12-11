@@ -11,7 +11,7 @@ const items = [s.principles.p1, s.principles.p2, s.principles.p3, s.principles.p
     {items.map((t, i) => (
       <li class="pr-item" data-sweep>
         <span class="pr-n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-        <p class="pr-text split" data-split aria-label={t}><span aria-hidden="true"><span class="pr-ink"><SplitWords text={t} /></span></span></p>
+        <p class="pr-text split" data-split><span class="visually-hidden">{t}</span><span aria-hidden="true"><span class="pr-ink"><SplitWords text={t} /></span></span></p>
       </li>
     ))}
   </ol>

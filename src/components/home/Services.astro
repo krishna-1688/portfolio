@@ -16,7 +16,7 @@ const rows = ([1, 2, 3, 4, 5] as const).map((n) => ({ n, ...s.services[`s${n}`] 
     {rows.map((r) => (
       <li class="sv-row" data-sv-row={r.n} style={`--i:${r.n}`}>
         <h3 class="sv-h">
-          <button type="button" class="sv-head" id={`sv-h-${r.n}`} aria-expanded="false" aria-controls={`sv-b-${r.n}`} aria-label={fill(s.servicesUi.more, { title: r.title })}>
+          <button type="button" class="sv-head" id={`sv-h-${r.n}`} aria-expanded="false" aria-controls={`sv-b-${r.n}`}>
             <span class="sv-n mono" data-sv-n={r.n} aria-hidden="true">0{r.n}</span>
             <span class="sv-title">{r.title}</span>
             <span class="sv-line">{r.line}</span>

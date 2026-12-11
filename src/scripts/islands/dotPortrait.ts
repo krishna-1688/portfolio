@@ -18,7 +18,7 @@ const palette = () => ({ tones: [cssVar('--chalk'), cssVar('--chalk-2')] as [str
 function pitchFor(w: number, h: number) {
   const vw = window.innerWidth;
   const spec = vw >= 1024 ? 6 : vw >= 640 ? 7 : 8;
-  const cap = vw >= 1024 ? 7000 : vw >= 640 ? 4500 : 2800;
+  const cap = vw >= 1024 ? 7000 : vw >= 640 ? 4000 : 1900;
   const subject = w * h * 0.56;
   const ideal = Math.sqrt(subject / (0.866 * cap * 0.88));
   return { pitch: Math.max(4, Math.min(spec, ideal)), cap };

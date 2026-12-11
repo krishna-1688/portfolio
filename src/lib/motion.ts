@@ -14,36 +14,39 @@ export function onReducedMotionChange(fn: (reduced: boolean) => void) {
 
 type Lenis = import('lenis').default;
 let lenis: Lenis | null = null;
-let gsapReady: Promise<{ gsap: typeof import('gsap').gsap; ScrollTrigger: typeof import('gsap/ScrollTrigger').ScrollTrigger }> | null = null;
-
-/** Lazily load GSAP + ScrollTrigger once and share them. */
-export function loadGsap() {
-  gsapReady ??= Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([g, st]) => {
-    g.gsap.registerPlugin(st.ScrollTrigger);
-    g.gsap.defaults({ ease: 'power3.out', duration: 0.8 });
-    return { gsap: g.gsap, ScrollTrigger: st.ScrollTrigger };
-  });
-  return gsapReady;
-}
 
 export const getLenis = () => lenis;
 
-/** Smooth scroll synced to ScrollTrigger. Skipped for reduced motion and touch-only devices. */
+/**
+ * Smooth scroll (desktop pointers only). Lenis loads lazily; its frame loop runs only while the page is
+ * actually scrolling, never while idle. Touch and reduced-motion keep native scrolling.
+ */
 export async function initSmoothScroll() {
-  if (reducedMotion() || lenis) return;
-  const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([import('lenis'), loadGsap()]);
-  lenis = new Lenis({
+  if (reducedMotion() || lenis || !finePointer()) return;
+  const { default: Lenis } = await import('lenis');
+  const l = new Lenis({
+    autoRaf: false,
     duration: 1.1,
     easing: (t: number) => 1 - Math.pow(1 - t, 3.2),
     smoothWheel: true,
     prevent: (node: HTMLElement) => !!node.closest('[data-lenis-prevent], dialog, .mobile-menu, textarea'),
   });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis?.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
+  lenis = l;
+  let raf = 0, last = 0;
+  const tick = (t: number) => {
+    l.raf(t);
+    raf = performance.now() - last < 500 || l.isScrolling ? requestAnimationFrame(tick) : 0;
+  };
+  const kick = () => { last = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
+  for (const ev of ['wheel', 'keydown', 'pointerdown', 'touchstart'] as const) window.addEventListener(ev, kick, { passive: true });
+  l.on('scroll', () => { if (!raf) kick(); });
+  const scrollTo = l.scrollTo.bind(l);
+  l.scrollTo = ((...a: Parameters<typeof scrollTo>) => { kick(); return scrollTo(...a); }) as typeof l.scrollTo;
+  const stop = l.stop.bind(l), start = l.start.bind(l);
+  l.stop = () => { stop(); }; l.start = () => { start(); kick(); };
   document.documentElement.classList.add('has-lenis');
 
-  onReducedMotionChange((r) => { if (r) { lenis?.destroy(); lenis = null; } });
+  onReducedMotionChange((r) => { if (r) { l.destroy(); lenis = null; document.documentElement.classList.remove('has-lenis'); } });
 }
 
 /** Scroll to an element or hash, accounting for the fixed header. */

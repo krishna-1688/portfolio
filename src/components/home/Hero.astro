@@ -72,8 +72,9 @@ const lines = s.hero.titleSplit.split('|').map((l) => l.split(' '));
   .greet-en { color: var(--chalk); }
   .greet-sep { color: var(--dust); }
   .greet-time { display: inline-flex; align-items: center; gap: 8px; color: var(--dust); margin-left: 6px; }
-  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kumkum); box-shadow: 0 0 0 0 color-mix(in srgb, var(--kumkum) 50%, transparent); animation: live 2.4s ease-out infinite; }
-  @keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kumkum) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+  .live-dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--kumkum); }
+  .live-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--kumkum); opacity: 0.5; animation: live 2.4s ease-out infinite; }
+  @keyframes live { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(3.3); opacity: 0; } }
 
   .hero-title { font-size: clamp(44px, 8.6vw, 128px); }
   .hero-title .line { display: block; white-space: nowrap; }
@@ -101,7 +102,7 @@ const lines = s.hero.titleSplit.split('|').map((l) => l.split(' '));
   .portrait-frame :global(img) { object-fit: cover; transition: opacity 900ms var(--ease-out-soft) 200ms, filter 900ms; }
   .portrait-frame :global(.dots-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity 500ms var(--ease-out-soft); }
   .portrait-frame:global(.dots-on) { background: color-mix(in srgb, var(--ground-2) 40%, transparent); }
-  .portrait-frame:global(.dots-on) :global(img) { opacity: 0; filter: blur(6px); }
+  .portrait-frame:global(.dots-on) :global(img) { opacity: 0; }
   .portrait-frame:global(.dots-on) :global(.dots-canvas) { opacity: 1; }
   .hint {
     position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
@@ -123,7 +124,7 @@ const lines = s.hero.titleSplit.split('|').map((l) => l.split(' '));
     .hero-media { order: -1; max-width: 400px; width: 64%; justify-self: end; }
     .hero-grid { row-gap: 32px; }
   }
-  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .live-dot::after { animation: none; display: none; } }
 </style>
 
 <script>
