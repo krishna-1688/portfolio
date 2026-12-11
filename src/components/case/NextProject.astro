@@ -1,0 +1,56 @@
+---
+/** Full-width next-project panel: the name huge; hover reveals its screenshot; click morphs into it. */
+import { Picture } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { localize, useStrings, type Lang } from '../../i18n';
+import type { Project } from '../../lib/projects';
+
+interface Props { next: Project; lang: Lang }
+const { next: p, lang } = Astro.props;
+const s = useStrings(lang);
+---
+<a class="np" href={localize(`/work/${p.slug}`, lang)} data-np data-cursor="open">
+  <span class="np-shot" data-np-shot aria-hidden="true">
+    <Picture src={p.cover} alt="" widths={[800, 1400, 1920]} sizes="100vw" formats={['avif', 'webp']} loading="lazy" />
+  </span>
+  <span class="np-in wrap">
+    <span class="np-label mono">{s.case.next} <span>{p.n}</span></span>
+    <span class="np-name" data-np-title>{p.name}</span>
+    <span class="np-foot">
+      <span class="np-kind">{p.kind}</span>
+      <span class="np-arrow" aria-hidden="true"><Icon name="arrow" size={22} /></span>
+    </span>
+  </span>
+</a>
+
+<style>
+  .np {
+    position: relative; display: block; overflow: hidden; color: var(--chalk); text-decoration: none; isolation: isolate;
+    border-top: 1px solid var(--rule); padding: clamp(56px, 9vw, 140px) 0;
+  }
+  .np-shot {
+    position: absolute; inset: 0; z-index: -1; opacity: 0.0; clip-path: inset(12% 20% 12% 20% round 24px);
+    transition: clip-path 900ms var(--ease-out-soft), opacity 600ms ease;
+  }
+  .np-shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, var(--ground) 10%, color-mix(in oklab, var(--ground) 55%, transparent)); }
+  .np-shot :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; transform: scale(1.08); transition: transform 1400ms var(--ease-out-soft); }
+  .np:is(:hover, :focus-visible) .np-shot { opacity: 1; clip-path: inset(0 0 0 0 round 0); }
+  .np:is(:hover, :focus-visible) .np-shot :global(img) { transform: scale(1); }
+  .np-in { display: grid; gap: 20px; }
+  .np-label { color: var(--dust); font-size: 13px; }
+  .np-label span { color: var(--turmeric); margin-left: 6px; }
+  .np-name { font: 600 clamp(52px, 11vw, 188px)/0.9 var(--font-display); letter-spacing: -0.045em; word-spacing: 0.06em; text-wrap: balance; max-width: 12ch; }
+  .np-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .np-kind { color: var(--chalk-2); font-size: 15px; }
+  .np-arrow {
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--rule);
+    transition: transform 500ms var(--ease-out-soft), background-color 300ms ease, color 300ms ease;
+  }
+  .np:is(:hover, :focus-visible) .np-arrow { transform: rotate(-45deg); background: var(--chalk); color: var(--ground); }
+  .np:focus-visible { outline: 2px solid var(--turmeric); outline-offset: -6px; }
+  @media (prefers-reduced-motion: reduce) {
+    .np-shot, .np-shot :global(img), .np-arrow { transition: opacity 200ms linear; }
+    .np-shot { clip-path: none; }
+    .np:is(:hover, :focus-visible) .np-arrow { transform: none; }
+  }
+</style>

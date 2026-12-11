@@ -1,0 +1,130 @@
+---
+/** Process (spec 7.7): five dots on one kolam line. The line draws in; each dot pops as the line reaches it. */
+import SectionHead from './SectionHead.astro';
+import { makeKolam, PRESETS } from '../../lib/kolam';
+import { useStrings, type Lang } from '../../i18n';
+import type { Pt } from '../../lib/curves';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const keys = ['talk', 'sketch', 'build', 'launch', 'care'] as const;
+const steps = keys.map((k) => s.process.steps[k]);
+
+const P = 200;
+const k = makeKolam({ ...PRESETS.process, pitch: P });
+const curve = k.curves[0]!;
+// fraction of the drawn length at which the line first passes each dot (so pops sync with the draw)
+const cum: number[] = [0];
+for (let i = 1; i < curve.length; i++) cum.push(cum[i - 1]! + Math.hypot(curve[i]!.x - curve[i - 1]!.x, curve[i]!.y - curve[i - 1]!.y));
+const total = cum[cum.length - 1]! + Math.hypot(curve[0]!.x - curve[curve.length - 1]!.x, curve[0]!.y - curve[curve.length - 1]!.y);
+const reach = k.dots.map((d) => {
+  const i = curve.findIndex((p) => Math.abs(p.x - d.x) <= P / 2 + 0.1 && Math.abs(p.y - d.y) <= P / 2 + 0.1);
+  return Math.max(0, cum[i] ?? 0) / total;
+});
+const STRETCH = 2.3; // phone: each step is taller than it is wide
+const tr = (p: Pt): Pt => ({ x: p.y, y: p.x * STRETCH });
+const vPath = (() => {
+  const v = makeKolam({ ...PRESETS.process, pitch: P });
+  const pts = v.curves[0]!.map(tr);
+  // reuse the smoother on the transposed points
+  const mid = (a: Pt, b: Pt) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+  const n = pts.length, m0 = mid(pts[n - 1]!, pts[0]!);
+  let d = `M${m0.x} ${m0.y}`;
+  for (let i = 0; i < n; i++) { const q = mid(pts[i]!, pts[(i + 1) % n]!); d += `Q${pts[i]!.x} ${pts[i]!.y} ${q.x} ${q.y}`; }
+  return `${d}Z`;
+})();
+---
+<section id="process" class="section process wrap" aria-labelledby="process-title">
+  <SectionHead id="process-title" label={s.process.label} title={s.process.title} muted={s.process.titleMuted} />
+  <div class="pc" data-pc style="--dur: 2600ms">
+    <svg class="pc-svg pc-h" viewBox={`-6 -6 ${k.width + 12} ${k.height + 12}`} aria-hidden="true">
+      <path class="pc-line" d={k.paths[0]} pathLength="1" />
+      {k.dots.map((d, i) => (
+        <g class="pc-dot" data-pc-dot={i} style={`--at:${reach[i]!.toFixed(3)}`}>
+          <circle class="pc-ring" cx={d.x} cy={d.y} r="14" />
+          <circle class="pc-fill" cx={d.x} cy={d.y} r="9" />
+        </g>
+      ))}
+    </svg>
+    <svg class="pc-svg pc-v" viewBox={`-6 -6 ${k.height + 12} ${k.width * STRETCH + 12}`} aria-hidden="true">
+      <path class="pc-line" d={vPath} pathLength="1" />
+      {k.dots.map((d, i) => (
+        <g class="pc-dot" data-pc-dot={i} style={`--at:${reach[i]!.toFixed(3)}`}>
+          <circle class="pc-ring" cx={d.y} cy={d.x * STRETCH} r="34" />
+          <circle class="pc-fill" cx={d.y} cy={d.x * STRETCH} r="22" />
+        </g>
+      ))}
+    </svg>
+    <ol class="pc-steps">
+      {steps.map((st, i) => (
+        <li class="pc-step" data-pc-step={i} style={`--at:${reach[i]!.toFixed(3)}`}>
+          <span class="pc-n mono">0{i + 1}</span>
+          <h3 class="pc-name">{st.name}</h3>
+          <p class="pc-text">{st.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pc { position: relative; margin-top: clamp(40px, 6vw, 80px); }
+  .pc-svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .pc-v { display: none; }
+  .pc-line { fill: none; stroke: var(--chalk-2); stroke-width: 3; stroke-linecap: round; }
+  .pc-v .pc-line { stroke-width: 8; }
+  .pc-fill { fill: var(--ground); stroke: var(--chalk); stroke-width: 2; vector-effect: non-scaling-stroke; transition: fill 300ms ease, stroke 300ms ease; }
+  .pc-ring { fill: none; stroke: var(--turmeric); stroke-width: 1.5; opacity: 0; vector-effect: non-scaling-stroke; transform-box: fill-box; transform-origin: center; }
+  .pc-dot { transform-box: fill-box; transform-origin: center; }
+  .pc-dot.is-hot .pc-fill { fill: var(--turmeric); stroke: var(--turmeric); }
+  .pc-dot.is-hot .pc-ring { animation: pc-ripple 900ms var(--ease-out-soft) 1; }
+
+  :global(html.js) .pc:not(.is-in) .pc-line { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  :global(html.js) .pc:not(.is-in) .pc-dot { transform: scale(0); }
+  :global(html.js) .pc:not(.is-in) .pc-step { opacity: 0; transform: translateY(14px); }
+  .pc.is-in .pc-line { stroke-dasharray: 1; animation: pc-draw var(--dur) cubic-bezier(0.45, 0.05, 0.3, 1) both; }
+  .pc.is-in .pc-dot { animation: pc-pop 520ms var(--ease-spring) both; animation-delay: calc(var(--at) * var(--dur)); }
+  .pc.is-in .pc-step { transition: opacity 600ms ease, transform 700ms var(--ease-out-soft); transition-delay: calc(var(--at) * var(--dur)); }
+
+  .pc-steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .pc-step { text-align: center; padding: 0 6px; }
+  .pc-n { color: var(--dust); font-size: 12px; }
+  .pc-name { font: 600 clamp(24px, 2.4vw, 34px)/1.1 var(--font-display); letter-spacing: -0.02em; margin: 8px 0 10px; transition: color 300ms ease; }
+  .pc-text { color: var(--chalk-2); font-size: 15px; line-height: 1.55; max-width: 24ch; margin: 0 auto; }
+  .pc-step.is-hot .pc-name { color: var(--turmeric); }
+
+  @keyframes pc-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes pc-pop { 0% { transform: scale(0); } 65% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  @keyframes pc-ripple { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(2.4); } }
+
+  @media (max-width: 760px) {
+    .pc { display: grid; grid-template-columns: 56px 1fr; gap: 0 18px; align-items: start; }
+    .pc-h { display: none; }
+    .pc-v { display: block; width: 56px; }
+    .pc-steps { grid-template-columns: 1fr; margin: 0; gap: 0; grid-template-rows: repeat(5, 1fr); height: 100%; }
+    .pc-step { text-align: left; padding: 0; display: flex; flex-direction: column; justify-content: center; }
+    .pc-name { margin: 4px 0 6px; }
+    .pc-text { margin: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pc.is-in .pc-line, .pc.is-in .pc-dot { animation: none; }
+    :global(html.js) .pc:not(.is-in) .pc-dot, :global(html.js) .pc:not(.is-in) .pc-step { transform: none; }
+    :global(html.js) .pc:not(.is-in) .pc-line { stroke-dashoffset: 0; }
+    .pc-dot.is-hot .pc-ring { animation: none; }
+  }
+</style>
+
+<script>
+  const pc = document.querySelector<HTMLElement>('[data-pc]');
+  if (pc) {
+    new IntersectionObserver(([e], io) => { if (e!.isIntersecting) { pc.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.35 }).observe(pc);
+    const hot = (i: string, on: boolean) => {
+      pc.querySelectorAll(`[data-pc-dot="${i}"], [data-pc-step="${i}"]`).forEach((el) => el.classList.toggle('is-hot', on));
+    };
+    pc.querySelectorAll<HTMLElement>('[data-pc-step]').forEach((st) => {
+      st.addEventListener('pointerenter', () => hot(st.dataset.pcStep!, true));
+      st.addEventListener('pointerleave', () => hot(st.dataset.pcStep!, false));
+    });
+  }
+</script>

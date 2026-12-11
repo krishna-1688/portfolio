@@ -1,0 +1,197 @@
+---
+/**
+ * The illustration for "The welcome" story. One markup, four looks via data-state:
+ * 0 = cards off-stage, 1 = cards drift in from the edges, 2 = cards fly into one browser,
+ * 3 = the page is clear and a line runs from it to WhatsApp, email and Book.
+ * Pure CSS (container units), so the static copies on phones/no-JS cost no JavaScript.
+ */
+import { useStrings, type Lang } from '../../i18n';
+interface Props { lang: Lang; state: 0 | 1 | 2 | 3; live?: boolean }
+const { lang, state, live = false } = Astro.props;
+const s = useStrings(lang);
+const mapDots = Array.from({ length: 48 }, (_, i) => ({ x: 8 + (i % 8) * 12, y: 8 + Math.floor(i / 8) * 12 }));
+---
+<div class:list={['ws-stage', live && 'is-live']} data-state={state} data-ws-stage aria-hidden="true">
+  <!-- the four ways people find you -->
+  <div class="ws-card c-reel"><div class="ws-float">
+    <div class="reel-media">
+      <svg viewBox="0 0 60 100" preserveAspectRatio="xMidYMid slice"><g class="reel-dots">{Array.from({ length: 70 }, (_, i) => <circle cx={5 + (i % 7) * 8.5} cy={6 + Math.floor(i / 7) * 9.6} r={1 + ((i * 7) % 5) * 0.35} />)}</g></svg>
+      <span class="reel-play"><svg viewBox="0 0 24 24"><path d="M9 7v10l8-5z" /></svg></span>
+    </div>
+    <p class="ws-tag">{s.welcome.reel}</p>
+    <span class="ln w80"></span><span class="ln w50"></span>
+  </div></div>
+
+  <div class="ws-card c-search"><div class="ws-float">
+    <p class="ws-tag">{s.welcome.search}</p>
+    <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5" /><path d="M15 15l4.5 4.5" /></svg><span>{s.welcome.searchQuery}</span></div>
+    <div class="result is-top"><span class="url">{s.welcome.site}</span><span class="ln w90 acc"></span><span class="ln w70"></span></div>
+    <div class="result"><span class="ln w60"></span><span class="ln w80"></span></div>
+  </div></div>
+
+  <div class="ws-card c-link"><div class="ws-float">
+    <p class="ws-tag">{s.welcome.link}</p>
+    <div class="bubble"><p>{s.welcome.linkText}</p>
+      <div class="preview"><span class="pv-img"></span><span class="pv-t">{s.welcome.site}</span></div>
+    </div>
+  </div></div>
+
+  <div class="ws-card c-map"><div class="ws-float">
+    <p class="ws-tag">{s.welcome.map}</p>
+    <svg class="map" viewBox="0 0 100 76">
+      {mapDots.map((d) => <circle cx={d.x} cy={d.y} r="1.2" />)}
+      <path class="map-road" d="M0 52 C30 40 46 62 100 30" />
+      <path class="map-pin" d="M58 22c0-6 4.5-10 9.5-10S77 16 77 22c0 7-9.5 16-9.5 16S58 29 58 22z" />
+      <circle class="map-pin-dot" cx="67.5" cy="22" r="3" />
+    </svg>
+  </div></div>
+
+  <!-- the doorstep: one browser -->
+  <div class="ws-browser">
+    <div class="br-bar"><i></i><i></i><i></i><span class="br-url">{s.welcome.site}</span></div>
+    <div class="br-page">
+      <div class="br-skeleton"><span class="ln w60"></span><span class="ln w90"></span><span class="ln w40"></span></div>
+      <div class="br-content">
+        <p class="br-title">{s.welcome.pageTitle}</p>
+        <p class="br-sub">{s.welcome.pageSub}</p>
+        <div class="br-grid"><span></span><span></span><span></span></div>
+        <span class="br-cta">{s.welcome.book} →</span>
+      </div>
+      <svg class="br-kolam" viewBox="0 0 40 40"><g>{[8, 20, 32].flatMap((y) => [8, 20, 32].map((x) => <circle cx={x} cy={y} r="1.6" />))}</g><path pathLength="1" d="M20 2L14 8A6 6 0 1 0 8 14L2 20L8 26A6 6 0 1 0 14 32L20 38L26 32A6 6 0 1 0 32 26L38 20L32 14A6 6 0 1 0 26 8Z" /></svg>
+    </div>
+    <span class="br-arrive"></span>
+  </div>
+
+  <!-- what they do next -->
+  <svg class="ws-lines" viewBox="0 0 100 75" preserveAspectRatio="none">
+    <path pathLength="1" d="M62 30 C67 30 66 16 72 15" />
+    <path pathLength="1" d="M62 40 C67 40 68 39 74 39" />
+    <path pathLength="1" d="M62 50 C67 50 66 61 74 61" />
+  </svg>
+  <span class="ws-node n1"></span><span class="ws-node n2"></span><span class="ws-node n3"></span>
+  <div class="ws-end e-wa"><svg viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4.3A8.5 8.5 0 1 1 8 19.3l-4.5 1.2z" /></svg><p>{s.welcome.chat}</p></div>
+  <div class="ws-end e-mail"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17zM3.5 7l8.5 6.5L20.5 7" /></svg><p>{s.welcome.email}</p></div>
+  <div class="ws-end e-book"><p>{s.welcome.book}</p><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
+</div>
+
+<style>
+  .ws-stage {
+    --e: var(--ease-out-soft); --sp: var(--ease-spring);
+    position: relative; width: 100%; aspect-ratio: 4 / 3; container-type: inline-size;
+    font-family: var(--font-body); color: var(--chalk-2);
+  }
+  .ws-stage * { box-sizing: border-box; }
+  .ln { display: block; height: 0.9cqw; border-radius: 9px; background: var(--rule); margin-top: 1.2cqw; }
+  .ln.acc { background: color-mix(in srgb, var(--turmeric) 70%, transparent); }
+  .w40 { width: 40%; } .w50 { width: 50%; } .w60 { width: 60%; } .w70 { width: 70%; } .w80 { width: 80%; } .w90 { width: 90%; }
+  .ws-tag { font-family: var(--font-mono); font-size: max(10px, 1.7cqw); color: var(--dust); margin: 0 0 1.4cqw; display: flex; align-items: center; gap: 1cqw; }
+  .ws-tag::before { content: ''; width: 1.1cqw; height: 1.1cqw; border-radius: 50%; background: var(--turmeric); }
+
+  /* ── Cards ── */
+  .ws-card {
+    position: absolute; left: var(--x); top: var(--y); width: var(--w);
+    transform: translate(var(--tx, 0), var(--ty, 0)) rotate(var(--r, 0deg)) scale(var(--s, 1)); opacity: var(--o, 1);
+    transition: transform 1000ms var(--e), opacity 700ms var(--e), left 1000ms var(--e), top 1000ms var(--e);
+    transition-delay: var(--d, 0ms); z-index: 2;
+  }
+  .ws-float {
+    background: var(--ground-2); border: 1px solid var(--rule); border-radius: 2.6cqw; padding: 2.2cqw;
+    box-shadow: 0 2cqw 5cqw -2cqw rgb(0 0 0 / 0.35);
+  }
+  .is-live[data-state='1'] .ws-float { animation: bob 6s ease-in-out infinite; animation-delay: calc(var(--d, 0ms) * -4); }
+  @keyframes bob { 50% { transform: translateY(-1.2cqw) rotate(0.6deg); } }
+
+  .c-reel { --x: 5%; --y: 8%; --w: 21%; --r: -6deg; --d: 0ms; }
+  .c-search { --x: 34%; --y: 3%; --w: 44%; --r: 2.5deg; --d: 90ms; }
+  .c-link { --x: 53%; --y: 50%; --w: 41%; --r: -3deg; --d: 180ms; }
+  .c-map { --x: 14%; --y: 58%; --w: 28%; --r: 5deg; --d: 270ms; }
+
+  .reel-media { position: relative; aspect-ratio: 9 / 13; border-radius: 1.6cqw; overflow: hidden; background: var(--ground); margin-bottom: 1.6cqw; }
+  .reel-media svg { width: 100%; height: 100%; }
+  .reel-dots circle { fill: var(--chalk-2); opacity: 0.5; }
+  .reel-play { position: absolute; inset: 0; margin: auto; width: 7cqw; height: 7cqw; border-radius: 50%; background: color-mix(in srgb, var(--ground) 70%, transparent); display: grid; place-items: center; }
+  .reel-play svg { width: 60%; fill: var(--chalk); }
+  .search-bar { display: flex; align-items: center; gap: 1.2cqw; padding: 1.2cqw 1.8cqw; border: 1px solid var(--rule); border-radius: 99px; font-size: max(10px, 1.8cqw); color: var(--chalk); }
+  .search-bar svg { width: 2.4cqw; fill: none; stroke: var(--dust); stroke-width: 2; }
+  .result { margin-top: 2cqw; }
+  .result .url { font-family: var(--font-mono); font-size: max(9px, 1.5cqw); color: var(--turmeric); }
+  .bubble { background: var(--ground); border-radius: 2cqw 2cqw 2cqw 0.6cqw; padding: 1.8cqw; font-size: max(10px, 1.9cqw); color: var(--chalk); }
+  .preview { display: flex; align-items: center; gap: 1.4cqw; margin-top: 1.4cqw; padding: 1cqw; border-radius: 1.2cqw; background: var(--ground-2); }
+  .pv-img { width: 6cqw; height: 4.4cqw; border-radius: 0.8cqw; background: radial-gradient(circle at 1px 1px, var(--dust) 1px, transparent 1.4px) 0 0 / 0.9cqw 0.9cqw; }
+  .pv-t { font-family: var(--font-mono); font-size: max(9px, 1.5cqw); color: var(--turmeric); }
+  .map circle { fill: var(--dust); opacity: 0.6; }
+  .map-road { fill: none; stroke: var(--chalk-2); stroke-width: 1.4; opacity: 0.6; }
+  .map-pin { fill: var(--turmeric); }
+  .map-pin-dot { fill: var(--ground-2); }
+
+  /* ── Browser ── */
+  .ws-browser {
+    position: absolute; left: 16%; top: 9%; width: 66%; height: 80%; z-index: 1;
+    background: var(--ground); border: 1px solid var(--rule); border-radius: 2.6cqw; overflow: hidden;
+    opacity: 0; transform: scale(0.86) translateY(3cqw);
+    transition: opacity 700ms var(--e) 250ms, transform 1000ms var(--sp) 250ms, left 1000ms var(--e), width 1000ms var(--e);
+    box-shadow: 0 3cqw 8cqw -3cqw rgb(0 0 0 / 0.45);
+  }
+  .br-bar { display: flex; align-items: center; gap: 0.9cqw; height: 6cqw; padding: 0 2cqw; border-bottom: 1px solid var(--rule); background: var(--ground-2); }
+  .br-bar i { width: 1.2cqw; height: 1.2cqw; border-radius: 50%; background: var(--rule); }
+  .br-url { margin-left: 2cqw; padding: 0.5cqw 2cqw; border-radius: 99px; background: var(--ground); font-family: var(--font-mono); font-size: max(9px, 1.5cqw); color: var(--chalk-2); }
+  .br-page { position: relative; padding: 4cqw; height: calc(100% - 6cqw); }
+  .br-skeleton, .br-content { position: absolute; inset: 4cqw; transition: opacity 600ms var(--e), transform 800ms var(--e); }
+  .br-skeleton .ln { height: 2cqw; margin-top: 2.4cqw; background: var(--ground-2); }
+  .br-content { opacity: 0; transform: translateY(2cqw); }
+  .br-title { font-family: var(--font-display); font-weight: 600; font-size: 6.4cqw; letter-spacing: -0.03em; color: var(--chalk); line-height: 1; }
+  .br-sub { margin-top: 1.6cqw; font-size: max(10px, 1.9cqw); color: var(--chalk-2); max-width: 70%; }
+  .br-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; margin-top: 3cqw; }
+  .br-grid span { height: 9cqw; border-radius: 1.4cqw; background: var(--ground-2); border: 1px solid var(--rule); }
+  .br-cta { display: inline-block; margin-top: 3cqw; padding: 1.2cqw 2.6cqw; border-radius: 99px; background: var(--chalk); color: var(--ground); font-size: max(10px, 1.8cqw); font-weight: 500; }
+  .br-kolam { position: absolute; right: 3cqw; top: 3cqw; width: 10cqw; opacity: 0; transition: opacity 600ms var(--e) 600ms; }
+  .br-kolam circle { fill: var(--dust); }
+  .br-kolam path { fill: none; stroke: var(--turmeric); stroke-width: 1.4; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1400ms var(--e) 700ms; }
+  .br-arrive { position: absolute; left: 50%; top: 52%; width: 2cqw; height: 2cqw; margin: -1cqw; border-radius: 50%; background: var(--turmeric); opacity: 0; }
+
+  /* ── Lines and endpoints ── */
+  .ws-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+  .ws-lines path { fill: none; stroke: var(--turmeric); stroke-width: 0.3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 900ms var(--e); }
+  .ws-lines path:nth-child(2) { transition-delay: 120ms; } .ws-lines path:nth-child(3) { transition-delay: 240ms; }
+  .ws-node { position: absolute; left: 62%; width: 1.6cqw; height: 1.6cqw; margin: -0.8cqw; border-radius: 50%; background: var(--turmeric); z-index: 4; transform: scale(0); transition: transform 400ms var(--sp); }
+  .n1 { top: 40%; } .n2 { top: 53.3%; } .n3 { top: 66.6%; }
+  .ws-end {
+    position: absolute; z-index: 4; display: flex; align-items: center; gap: 1.2cqw; font-size: max(10px, 1.8cqw);
+    opacity: 0; transform: translateX(-2cqw) scale(0.9); transition: opacity 500ms var(--e), transform 600ms var(--sp);
+  }
+  .ws-end svg { width: 2.8cqw; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .e-wa { left: 72%; top: 13%; width: 27%; padding: 1.4cqw 1.8cqw; border-radius: 2cqw 2cqw 2cqw 0.5cqw; background: var(--leaf); color: #fff; align-items: flex-start; }
+  .e-mail { left: 74%; top: 48%; padding: 1.2cqw 2.2cqw; border-radius: 99px; border: 1px solid var(--rule); background: var(--ground-2); color: var(--chalk); }
+  .e-book { left: 74%; top: 77%; padding: 1.2cqw 2.4cqw; border-radius: 99px; background: var(--chalk); color: var(--ground); font-weight: 500; }
+
+  /* ── States ── */
+  [data-state='0'] .c-reel { --tx: -60cqw; --r: -24deg; --o: 0; }
+  [data-state='0'] .c-search { --ty: -50cqw; --r: 12deg; --o: 0; }
+  [data-state='0'] .c-link { --tx: 60cqw; --r: 16deg; --o: 0; }
+  [data-state='0'] .c-map { --ty: 50cqw; --r: -14deg; --o: 0; }
+
+  [data-state='2'] .ws-card, [data-state='3'] .ws-card { --x: 40%; --y: 30%; --s: 0.32; --r: 0deg; --o: 0; }
+  [data-state='2'] .c-reel { --d: 0ms; } [data-state='2'] .c-search { --d: 70ms; } [data-state='2'] .c-link { --d: 140ms; } [data-state='2'] .c-map { --d: 210ms; }
+  [data-state='2'] .ws-browser, [data-state='3'] .ws-browser { opacity: 1; transform: none; }
+  [data-state='2'] .br-arrive { animation: arrive 1100ms var(--e) 450ms both; }
+  @keyframes arrive { 0% { opacity: 0.9; transform: scale(0.5); } 100% { opacity: 0; transform: scale(9); } }
+
+  [data-state='3'] .ws-browser { left: 2%; width: 60%; transition-delay: 0ms; }
+  [data-state='3'] .br-skeleton { opacity: 0; }
+  [data-state='3'] .br-content { opacity: 1; transform: none; transition-delay: 250ms; }
+  [data-state='3'] .br-kolam { opacity: 1; }
+  [data-state='3'] .br-kolam path { stroke-dashoffset: 0; }
+  [data-state='3'] .ws-lines path { stroke-dashoffset: 0; transition-delay: 700ms; }
+  [data-state='3'] .ws-lines path:nth-child(2) { transition-delay: 820ms; }
+  [data-state='3'] .ws-lines path:nth-child(3) { transition-delay: 940ms; }
+  [data-state='3'] .ws-node { transform: scale(1); transition-delay: 650ms; }
+  [data-state='3'] .ws-end { opacity: 1; transform: none; }
+  [data-state='3'] .e-wa { transition-delay: 1300ms; } [data-state='3'] .e-mail { transition-delay: 1420ms; } [data-state='3'] .e-book { transition-delay: 1540ms; }
+
+  /* Static copies (phones / no JS / reduced motion) appear without travel */
+  .ws-stage:not(.is-live) * { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ws-stage * { transition-property: opacity !important; transition-duration: 200ms !important; transition-delay: 0ms !important; animation: none !important; }
+  }
+</style>

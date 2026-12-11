@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'ghost' | 'leaf';
+  icon?: 'arrow' | 'down' | 'ext' | 'none';
+  size?: 'md' | 'sm';
+  external?: boolean;
+  cursor?: string;
+  class?: string;
+  type?: 'button' | 'submit';
+  [key: string]: unknown;
+}
+const { href, variant = 'primary', icon = variant === 'primary' ? 'arrow' : 'none', size = 'md', external = false, cursor, class: cls, type = 'button', ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
+const text = await Astro.slots.render('default');
+const radius = size === 'sm' ? 21 : 26;
+const extAttrs = external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+const iconName = icon === 'down' ? 'arrow-down' : icon === 'ext' ? 'ext' : 'arrow';
+---
+<Tag
+  href={href}
+  type={href ? undefined : type}
+  class:list={['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', icon === 'down' && 'down-chip', cls]}
+  data-magnetic={variant !== 'leaf' ? '8' : undefined}
+  data-cursor={cursor}
+  {...extAttrs}
+  {...rest}
+>
+  {variant === 'ghost' && (
+    <svg class="btn-border" aria-hidden="true"><rect x="0.5" y="0.5" width="100%" height="100%" rx={radius} /><rect x="0.5" y="0.5" width="100%" height="100%" rx={radius} pathLength="1" /></svg>
+  )}
+  <span class="roll"><span set:html={text} /><span aria-hidden="true" set:html={text} /></span>
+  {variant === 'leaf' && <Icon name="whatsapp" size={18} />}
+  {icon !== 'none' && variant !== 'leaf' && (
+    <span class:list={['btn-chip', icon === 'down' && 'down']} aria-hidden="true">
+      <Icon name={iconName} size={16} /><Icon name={iconName} size={16} />
+    </span>
+  )}
+  {external && <span class="visually-hidden"> (opens in a new tab)</span>}
+</Tag>

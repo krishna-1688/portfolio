@@ -1,0 +1,51 @@
+---
+import { proof } from '../../content/proof';
+import { useStrings, type Lang } from '../../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const s = useStrings(lang);
+---
+<section class="proof wrap" aria-label={s.proof.label} data-line-gap>
+  <ul class="proof-list">
+    {proof.map((p, i) => (
+      <li class="proof-item" data-reveal data-reveal-delay={String(i * 90)}>
+        <p class="proof-num">
+          <span data-count={p.value}>{p.value}</span>{p.suffix && (p.suffix === 'tap'
+            ? <span class="proof-unit"> {s.proof.tap}</span>
+            : <span class="proof-suffix">{p.suffix}</span>)}
+        </p>
+        <p class="proof-cap mono"><span>{s.proof[p.caption]}</span></p>
+        <span class="proof-dot" aria-hidden="true"></span>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .proof { padding-block: clamp(24px, 4vw, 48px) clamp(64px, 8vw, 112px); }
+  .proof-list {
+    list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-block: 1px solid var(--rule);
+  }
+  .proof-item { position: relative; padding: clamp(24px, 3vw, 40px) clamp(12px, 2vw, 28px); }
+  .proof-item + .proof-item { border-left: 1px solid var(--rule); }
+  .proof-num {
+    font-family: var(--font-display); font-weight: 600; color: var(--chalk); letter-spacing: -0.04em; line-height: 0.9;
+    font-size: clamp(56px, 7vw, 112px); transition: transform 380ms var(--ease-spring);
+    display: flex; align-items: baseline;
+  }
+  .proof-suffix { color: var(--turmeric); }
+  .proof-unit { font-size: 0.42em; letter-spacing: -0.02em; margin-left: 0.18em; color: var(--turmeric); }
+  .proof-cap { margin-top: 14px; color: var(--dust); max-width: 24ch; }
+  .proof-cap span { background: linear-gradient(currentColor, currentColor) no-repeat right bottom / 0% 1px; transition: background-size 420ms var(--ease-out-soft), color 300ms; padding-bottom: 2px; }
+  .proof-dot { position: absolute; top: -4px; left: -4px; width: 7px; height: 7px; border-radius: 50%; background: var(--ground); border: 1px solid var(--dust); transition: background-color 300ms, border-color 300ms, transform 400ms var(--ease-spring); }
+  .proof-item:first-child .proof-dot { display: none; }
+  /* H11 */
+  .proof-item:hover .proof-num { transform: translateY(-4px); }
+  .proof-item:hover .proof-cap span { background-position: left bottom; background-size: 100% 1px; color: var(--chalk-2); }
+  .proof-item:hover .proof-dot { background: var(--turmeric); border-color: var(--turmeric); transform: scale(1.4); }
+  @media (max-width: 760px) {
+    .proof-list { grid-template-columns: 1fr 1fr; }
+    .proof-item:nth-child(3) { border-left: 0; }
+    .proof-item:nth-child(n + 3) { border-top: 1px solid var(--rule); }
+    .proof-dot { display: none; }
+  }
+</style>

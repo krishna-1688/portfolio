@@ -1,0 +1,124 @@
+---
+/** Masonry gallery (H14) with a lightbox: arrow keys, swipe, Escape, focus returns to the thumbnail. */
+import { Picture, getImage } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { fill, useStrings, type Lang } from '../../i18n';
+import type { Project } from '../../lib/projects';
+
+interface Props { items: Project['gallery']; lang: Lang }
+const { items, lang } = Astro.props;
+const t = useStrings(lang).case;
+const full = await Promise.all(items.map((g) => getImage({ src: g.shot, width: Math.min(g.shot.width, 2000), format: 'webp' })));
+const data = items.map((g, i) => ({ src: full[i]!.src, alt: g.alt, w: g.shot.width, h: g.shot.height }));
+---
+<div class="gal" data-gal data-items={JSON.stringify(data)} data-counter={t.counter}>
+  {items.map((g, i) => (
+    <button type="button" class:list={['gal-item', g.shot.height > g.shot.width * 1.3 && 'is-tall']} data-gal-i={i} data-cursor="view" aria-label={fill(t.openImage, { alt: g.alt })}>
+      <Picture src={g.shot} alt="" widths={[400, 700, 1000]} sizes="(max-width: 700px) 92vw, 44vw" formats={['avif', 'webp']} loading="lazy" />
+      <span class="gal-grain" aria-hidden="true"></span>
+    </button>
+  ))}
+</div>
+
+<dialog class="lb" data-lb aria-label={t.dialog}>
+  <figure class="lb-fig">
+    <img data-lb-img alt="" />
+    <figcaption class="lb-cap"><span data-lb-cap></span><span class="mono lb-count" data-lb-count></span></figcaption>
+  </figure>
+  <button type="button" class="lb-btn lb-prev" data-lb-prev aria-label={t.prev}><Icon name="arrow" size={18} /></button>
+  <button type="button" class="lb-btn lb-next" data-lb-next aria-label={t.nextImg}><Icon name="arrow" size={18} /></button>
+  <button type="button" class="lb-btn lb-close" data-lb-close aria-label={t.close}><Icon name="close" size={18} /></button>
+</dialog>
+
+<style>
+  .gal { columns: 2; column-gap: clamp(14px, 2vw, 24px); }
+  .gal-item {
+    position: relative; display: block; width: 100%; padding: 0; margin: 0 0 clamp(14px, 2vw, 24px); break-inside: avoid;
+    border: 1px solid var(--rule); border-radius: 16px; overflow: hidden; background: var(--ground-2); cursor: zoom-in;
+  }
+  .gal-item :global(img) { display: block; width: 100%; height: auto; transition: transform 1000ms var(--ease-out-soft); }
+  .gal-item.is-tall { aspect-ratio: 4 / 5; }
+  .gal-item.is-tall :global(picture), .gal-item.is-tall :global(img) { height: 100%; object-fit: cover; object-position: top; }
+  .gal-grain {
+    position: absolute; inset: 0; opacity: 0; transition: opacity 400ms ease; pointer-events: none; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+  .gal-item:is(:hover, :focus-visible) :global(img) { transform: scale(1.03); }
+  .gal-item:is(:hover, :focus-visible) .gal-grain { opacity: 0.5; }
+  .gal-item:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 3px; }
+
+  .lb {
+    width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: clamp(16px, 4vw, 56px);
+    border: 0; background: color-mix(in oklab, var(--ground) 94%, transparent); color: var(--chalk);
+  }
+  .lb[open] { display: grid; place-items: center; }
+  .lb::backdrop { background: transparent; }
+  .lb-fig { margin: 0; display: grid; gap: 14px; justify-items: center; max-width: 100%; max-height: 100%; }
+  .lb-fig img { max-width: min(100%, 1600px); max-height: calc(100dvh - 160px); width: auto; height: auto; border-radius: 12px; box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.8); }
+  .lb-fig img.is-in { animation: lb-in 500ms var(--ease-out-soft); }
+  .lb-cap { display: flex; gap: 18px; align-items: baseline; color: var(--chalk-2); font-size: 14px; max-width: 70ch; text-align: center; }
+  .lb-count { color: var(--dust); font-size: 12px; white-space: nowrap; }
+  .lb-btn {
+    position: fixed; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    background: var(--ground-2); color: var(--chalk); border: 1px solid var(--rule); transition: background-color 200ms ease, transform 300ms var(--ease-out-soft);
+  }
+  .lb-btn:hover { background: var(--chalk); color: var(--ground); }
+  .lb-btn:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 3px; }
+  .lb-prev { left: clamp(10px, 2vw, 28px); top: 50%; transform: translateY(-50%) rotate(180deg); }
+  .lb-next { right: clamp(10px, 2vw, 28px); top: 50%; transform: translateY(-50%); }
+  .lb-close { right: clamp(10px, 2vw, 28px); top: clamp(10px, 2vw, 28px); }
+  @keyframes lb-in { from { opacity: 0; transform: scale(0.97); } }
+  @media (max-width: 700px) {
+    .gal { columns: 1; }
+    .lb-prev, .lb-next { top: auto; bottom: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gal-item :global(img) { transition: none; transform: none !important; }
+    .lb-fig img.is-in { animation: none; }
+  }
+</style>
+
+<script>
+  import { getLenis } from '../../lib/motion';
+  type Item = { src: string; alt: string; w: number; h: number };
+  for (const gal of document.querySelectorAll<HTMLElement>('[data-gal]')) {
+    if (gal.dataset.bound) continue;
+    gal.dataset.bound = '1';
+    const items = JSON.parse(gal.dataset.items || '[]') as Item[];
+    const counter = gal.dataset.counter || '{n} / {total}';
+    const dlg = gal.nextElementSibling as HTMLDialogElement;
+    const img = dlg.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const cap = dlg.querySelector<HTMLElement>('[data-lb-cap]')!;
+    const count = dlg.querySelector<HTMLElement>('[data-lb-count]')!;
+    let cur = 0;
+    const show = (i: number) => {
+      cur = (i + items.length) % items.length;
+      const it = items[cur]!;
+      img.classList.remove('is-in'); void img.offsetWidth;
+      img.src = it.src; img.alt = it.alt; img.width = it.w; img.height = it.h;
+      img.classList.add('is-in');
+      cap.textContent = it.alt;
+      count.textContent = counter.replace('{n}', String(cur + 1)).replace('{total}', String(items.length));
+      const next = items[(cur + 1) % items.length];
+      if (next) { const pre = new Image(); pre.src = next.src; }
+    };
+    gal.querySelectorAll<HTMLButtonElement>('[data-gal-i]').forEach((b) =>
+      b.addEventListener('click', () => { show(Number(b.dataset.galI)); dlg.showModal(); getLenis()?.stop(); }),
+    );
+    dlg.addEventListener('close', () => getLenis()?.start());
+    dlg.querySelector('[data-lb-prev]')!.addEventListener('click', () => show(cur - 1));
+    dlg.querySelector('[data-lb-next]')!.addEventListener('click', () => show(cur + 1));
+    dlg.querySelector('[data-lb-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); show(cur + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); show(cur - 1); }
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    let sx = 0;
+    dlg.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    dlg.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - sx;
+      if (e.pointerType !== 'mouse' && Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    });
+  }
+</script>

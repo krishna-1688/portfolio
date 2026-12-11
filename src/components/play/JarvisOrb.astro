@@ -1,0 +1,159 @@
+---
+/** J.A.R.V.I.S: a breathing orb, a wake button and three demo questions with typed answers. */
+import { useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useStrings(lang).play.jarvis;
+const qa = [
+  { q: t.q1, a: t.a1 },
+  { q: t.q2, a: t.a2 },
+  { q: t.q3, a: t.a3 },
+];
+const states = { idle: t.idle, listening: t.listening, thinking: t.thinking, speaking: t.speaking };
+---
+<div class="pw jo" data-jo data-state="idle" data-qa={JSON.stringify([...qa, { q: t.wake, a: t.wakeAnswer }])} data-states={JSON.stringify(states)}>
+  <div class="pw-head">
+    <p class="jo-brand" aria-hidden="true">J A R V I S</p>
+    <span class="pw-tag">{t.label}</span>
+  </div>
+
+  <div class="jo-stage">
+    <div class="jo-orb" aria-hidden="true">
+      <i class="jo-halo"></i>
+      <i class="jo-ring"></i><i class="jo-ring r2"></i>
+      <i class="jo-core"><i class="jo-swirl"></i><i class="jo-hot"></i></i>
+    </div>
+    <p class="jo-status"><span class="jo-dot" aria-hidden="true"></span><span data-status>{t.idle}</span></p>
+  </div>
+
+  <div class="jo-talk">
+    <p class="jo-q" data-q aria-hidden="true"></p>
+    <p class="jo-a" aria-hidden="true"><span data-a>{t.hello}</span><span class="jo-caret"></span></p>
+    <p class="visually-hidden" aria-live="polite" data-live></p>
+  </div>
+
+  <div class="jo-actions">
+    <button type="button" class="jo-wake" data-ask="3">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2.5" width="6" height="10" rx="3" /><path d="M4 9.5a6 6 0 0 0 12 0M10 15.5V18" /></svg>
+      {t.wake}
+    </button>
+    <div class="jo-chips">
+      {qa.map((x, i) => <button type="button" class="jo-chip" data-ask={i}>{x.q}</button>)}
+    </div>
+  </div>
+</div>
+
+<style>
+  .jo { background: radial-gradient(120% 80% at 50% 0%, #1B1310 0%, var(--p-surface) 60%); }
+  .jo-brand { margin: 0; font: 500 11px/1 var(--font-mono); letter-spacing: 0.32em; color: var(--p-muted); }
+  .jo-stage { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 6px 0 4px; }
+  .jo-orb { position: relative; width: 116px; aspect-ratio: 1; }
+  .jo-orb i { position: absolute; border-radius: 50%; display: block; }
+  .jo-halo { inset: -45%; background: radial-gradient(circle, rgb(255 122 47 / 0.32), rgb(255 122 47 / 0.08) 45%, transparent 68%); animation: jo-breathe 5s ease-in-out infinite; }
+  .jo-core {
+    inset: 0; overflow: hidden;
+    background: radial-gradient(circle at 44% 40%, #FFF3D9 0%, #FFCB7A 16%, #FF8B3D 38%, #E2561A 62%, #7A2408 100%);
+    box-shadow: 0 0 40px 4px rgb(255 122 47 / 0.45), inset 0 -10px 24px rgb(80 20 0 / 0.6);
+    animation: jo-breathe 5s ease-in-out infinite;
+  }
+  .jo-swirl {
+    inset: -20%; opacity: 0.55; mix-blend-mode: soft-light;
+    background: conic-gradient(from 0deg, transparent 0 12%, #FFF1C9 18%, transparent 30% 46%, #FFD08A 56%, transparent 70% 84%, #FFF1C9 92%, transparent);
+    filter: blur(5px); animation: jo-spin 14s linear infinite;
+  }
+  .jo-hot { inset: 22% 26% 38% 22%; background: radial-gradient(circle, rgb(255 250 235 / 0.9), transparent 70%); filter: blur(4px); }
+  .jo-ring { inset: -6%; border: 1px solid rgb(255 122 47 / 0.6); opacity: 0; }
+
+  .jo[data-state='listening'] .jo-ring { animation: jo-ring 1.3s var(--ease-out-soft) infinite; }
+  .jo[data-state='listening'] .jo-ring.r2 { animation-delay: 0.65s; }
+  .jo[data-state='listening'] .jo-core { animation: jo-listen 1.3s ease-in-out infinite; }
+  .jo[data-state='thinking'] .jo-swirl { animation-duration: 1.6s; opacity: 0.85; }
+  .jo[data-state='thinking'] .jo-core { animation: jo-think 0.9s ease-in-out infinite alternate; }
+  .jo[data-state='speaking'] .jo-core { animation: jo-speak 0.42s ease-in-out infinite alternate; }
+  .jo[data-state='speaking'] .jo-halo { animation: jo-speak 0.42s ease-in-out infinite alternate-reverse; }
+
+  .jo-status { margin: 0; display: flex; align-items: center; gap: 7px; font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--p-accent); }
+  .jo-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--p-accent); box-shadow: 0 0 8px var(--p-accent); }
+  .jo:not([data-state='idle']) .jo-dot { animation: jo-blink 0.8s steps(2) infinite; }
+
+  .jo-talk { min-height: 92px; margin: 10px 0 12px; text-align: center; }
+  .jo-q { margin: 0 0 6px; min-height: 1.2em; font: 400 12.5px/1.4 var(--font-body); color: var(--p-muted); }
+  .jo-a { margin: 0 auto; max-width: 40ch; font: 500 15px/1.45 var(--font-body); color: var(--p-ink); text-wrap: pretty; }
+  .jo-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--p-accent); opacity: 0; }
+  .jo[data-state='speaking'] .jo-caret { opacity: 1; animation: jo-blink 0.7s steps(2) infinite; }
+
+  .jo-actions { display: grid; gap: 10px; justify-items: center; }
+  .jo-wake {
+    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 99px; border: 0; cursor: pointer;
+    background: var(--p-accent); color: var(--p-onAccent) !important; font: 600 14px/1 var(--font-body) !important;
+    box-shadow: 0 8px 24px -8px rgb(255 122 47 / 0.7); transition: transform 200ms var(--ease-out-soft);
+  }
+  .jo-wake svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  .jo-wake:hover { transform: translateY(-2px); }
+  .jo-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .jo-chip {
+    min-height: 36px; padding: 6px 12px; border-radius: 99px; cursor: pointer; background: transparent;
+    border: 1px solid color-mix(in oklab, var(--p-ink) 20%, transparent); font: 500 12.5px/1.2 var(--font-body) !important;
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+  .jo-chip:hover, .jo-chip[aria-pressed='true'] { border-color: var(--p-accent); background: rgb(255 122 47 / 0.12); }
+
+  .jo.is-off * { animation-play-state: paused !important; }
+  @keyframes jo-breathe { 50% { transform: scale(1.05); } }
+  @keyframes jo-spin { to { transform: rotate(1turn); } }
+  @keyframes jo-ring { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.55); opacity: 0; } }
+  @keyframes jo-listen { 50% { transform: scale(1.09); } }
+  @keyframes jo-think { from { transform: scale(0.96) rotate(-4deg); filter: brightness(0.95); } to { transform: scale(1.02) rotate(4deg); filter: brightness(1.15); } }
+  @keyframes jo-speak { from { transform: scale(0.98); } to { transform: scale(1.08); } }
+  @keyframes jo-blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .jo *, .jo[data-state] * { animation: none !important; }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '../../lib/motion';
+  type QA = { q: string; a: string };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-jo]')) {
+    if (root.dataset.bound) continue;
+    root.dataset.bound = '1';
+    const qa = JSON.parse(root.dataset.qa || '[]') as QA[];
+    const st = JSON.parse(root.dataset.states || '{}') as Record<string, string>;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const qEl = root.querySelector<HTMLElement>('[data-q]')!;
+    const aEl = root.querySelector<HTMLElement>('[data-a]')!;
+    const live = root.querySelector<HTMLElement>('[data-live]')!;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.jo-chip')];
+    let run = 0;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const setState = (s: string) => { root.dataset.state = s; status.textContent = st[s] ?? s; };
+
+    async function ask(i: number) {
+      const item = qa[i]; if (!item) return;
+      const id = ++run;
+      chips.forEach((c, j) => c.setAttribute('aria-pressed', String(j === i)));
+      const wake = i === qa.length - 1;
+      qEl.textContent = wake ? '' : `“${item.q}”`;
+      live.textContent = item.a;
+      if (reducedMotion()) { aEl.textContent = item.a; setState('idle'); return; }
+      aEl.textContent = '';
+      setState('listening'); await wait(wake ? 500 : 700); if (id !== run) return;
+      if (!wake) { setState('thinking'); await wait(800); if (id !== run) return; }
+      setState('speaking');
+      const chars = [...item.a];
+      for (let k = 1; k <= chars.length; k++) {
+        if (id !== run) return;
+        aEl.textContent = chars.slice(0, k).join('');
+        await wait(chars[k - 1] === ' ' ? 10 : 22);
+      }
+      await wait(900); if (id !== run) return;
+      setState('idle');
+    }
+    root.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) =>
+      b.addEventListener('click', () => ask(b.dataset.ask === '3' ? qa.length - 1 : Number(b.dataset.ask))),
+    );
+    // Pause the CSS breathing while off screen.
+    new IntersectionObserver(([e]) => root.classList.toggle('is-off', !e!.isIntersecting)).observe(root);
+  }
+</script>

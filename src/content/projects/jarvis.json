@@ -1,0 +1,145 @@
+{
+  "order": 4,
+  "key": "jarvis",
+  "name": "J.A.R.V.I.S",
+  "palette": "jarvis",
+  "kind": {
+    "en": "Personal project · Voice assistant"
+  },
+  "oneLine": {
+    "en": "A voice assistant for VIT students that runs privately on your own laptop and answers from your real attendance, timetable and marks."
+  },
+  "status": null,
+  "headline": {
+    "value": "6",
+    "caption": {
+      "en": "live data feeds"
+    }
+  },
+  "stack": [
+    "Python",
+    "FastAPI",
+    "React",
+    "Electron",
+    "Groq",
+    "Gemini"
+  ],
+  "links": {
+    "live": null,
+    "code": "https://github.com/krishna-1688/jarvis"
+  },
+  "cover": "jarvis/dashboard.png",
+  "coverAlt": {
+    "en": "Jarvis dashboard: a glowing orange orb and 'Good morning, there.' with today's summary on the left."
+  },
+  "phone": null,
+  "phoneAlt": null,
+  "problem": {
+    "en": "A VIT student's day lives in two portals: attendance and marks in one, deadlines in another. Checking either takes a login and a dozen taps, and the 75% attendance rule needs maths every time."
+  },
+  "features": [
+    {
+      "title": {
+        "en": "Wake word, on the laptop"
+      },
+      "body": {
+        "en": "Say \"Hey Jarvis\" and it answers. Wake-word detection runs locally; no audio leaves the laptop until you've said it."
+      },
+      "shot": "jarvis/showcase-wake-word.png",
+      "focus": "30% 50%"
+    },
+    {
+      "title": {
+        "en": "Knows your semester"
+      },
+      "body": {
+        "en": "Attendance, marks, exams, timetable and LMS deadlines, with the 75% attendance maths built in."
+      },
+      "shot": "jarvis/showcase-campus-data.png",
+      "focus": "60% 50%"
+    },
+    {
+      "title": {
+        "en": "\"What's on my screen?\""
+      },
+      "body": {
+        "en": "It takes one screenshot, reads it with a vision model and answers aloud. If one AI provider is busy, it switches to the other."
+      },
+      "shot": "jarvis/showcase-screen-vision.png",
+      "focus": "60% 50%"
+    },
+    {
+      "title": {
+        "en": "Remembers, and connects"
+      },
+      "body": {
+        "en": "Conversations become a memory graph of courses, people, exams and topics."
+      },
+      "shot": "jarvis/showcase-memory.png",
+      "focus": "60% 50%"
+    },
+    {
+      "title": {
+        "en": "Runs the laptop too"
+      },
+      "body": {
+        "en": "Volume, brightness, apps, windows and files by voice. Anything destructive asks first."
+      },
+      "shot": "jarvis/showcase-pc-control.png",
+      "focus": "60% 50%"
+    }
+  ],
+  "decision": {
+    "title": {
+      "en": "Quiet until called"
+    },
+    "body": {
+      "en": "At rest, nothing animates and nothing polls. The Electron dashboard opens on demand and closes back to zero, and two AI providers take over from each other when one runs out. It's on all day without being felt."
+    }
+  },
+  "outcome": {
+    "en": "Six live data feeds answered in one sentence, by voice, on a student's own laptop."
+  },
+  "honesty": {
+    "en": "Screenshots are from Jarvis's Showcase mode, which uses a demo profile: the marks, names and messages are not real."
+  },
+  "gallery": [
+    {
+      "shot": "jarvis/dashboard.png",
+      "alt": {
+        "en": "The dashboard at rest."
+      }
+    },
+    {
+      "shot": "jarvis/showcase-campus-data.png",
+      "alt": {
+        "en": "Campus data: 'Knows your semester.'"
+      }
+    },
+    {
+      "shot": "jarvis/showcase-screen-vision.png",
+      "alt": {
+        "en": "Screen vision: 'It sees what you're looking at.'"
+      }
+    },
+    {
+      "shot": "jarvis/showcase-memory.png",
+      "alt": {
+        "en": "Memory: 'Remembers, and connects.'"
+      }
+    },
+    {
+      "shot": "jarvis/showcase-pc-control.png",
+      "alt": {
+        "en": "PC control: 'Runs the laptop too.'"
+      }
+    },
+    {
+      "shot": "jarvis/showcase-always-on.png",
+      "alt": {
+        "en": "Always on: 'On all day, barely there.'"
+      }
+    }
+  ],
+  "play": "jarvis"
+}

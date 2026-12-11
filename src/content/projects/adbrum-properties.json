@@ -1,0 +1,147 @@
+{
+  "order": 1,
+  "key": "adbrum",
+  "name": "Adbrum Properties",
+  "palette": "adbrum",
+  "kind": {
+    "en": "Website · Real estate · Perambalur"
+  },
+  "oneLine": {
+    "en": "A bilingual real estate site where every Instagram reel leads to its own property page, and one tap opens WhatsApp with the property already named."
+  },
+  "status": {
+    "en": "Concept demo with sample data, built to pitch the agency."
+  },
+  "headline": {
+    "value": "2",
+    "caption": {
+      "en": "languages on every page"
+    }
+  },
+  "stack": [
+    "Astro",
+    "TypeScript",
+    "Tailwind CSS",
+    "Tamil + English"
+  ],
+  "links": {
+    "live": "https://adbrum.vercel.app/",
+    "code": null
+  },
+  "cover": "adbrum/desktop-home.png",
+  "coverAlt": {
+    "en": "Adbrum Properties home page: a warm illustrated street with the headline 'Homes and plots in Perambalur, with every document shown' and a search bar."
+  },
+  "phone": "adbrum/phone-property.png",
+  "phoneAlt": {
+    "en": "A property page on a phone, with the trust passport and a WhatsApp button."
+  },
+  "problem": {
+    "en": "A reel can show a house, but not its price, its papers or where exactly it is. So the buyer messages, waits, and asks again. Most people give up before they ever visit."
+  },
+  "features": [
+    {
+      "title": {
+        "en": "A price on every listing"
+      },
+      "body": {
+        "en": "Filters, a shortlist and side-by-side compare, with the price per cent worked out for you."
+      },
+      "shot": "adbrum/listing-compare.png",
+      "focus": "100% 20%"
+    },
+    {
+      "title": {
+        "en": "A trust passport"
+      },
+      "body": {
+        "en": "Each property shows which documents were seen and which are still pending, with links to check them yourself."
+      },
+      "shot": "adbrum/trust-passport.png",
+      "focus": "50% 0%"
+    },
+    {
+      "title": {
+        "en": "A plot layout you can tap"
+      },
+      "body": {
+        "en": "Available, reserved and sold plots, each with its size, facing and price. Pinch or use the buttons to zoom."
+      },
+      "shot": "adbrum/plot-layout.png",
+      "focus": "50% 40%"
+    },
+    {
+      "title": {
+        "en": "A map the way locals draw it"
+      },
+      "body": {
+        "en": "Landmarks people actually give directions by: the bus stand, the Collector Office, the tank."
+      },
+      "shot": "adbrum/town-map.png",
+      "focus": "50% 60%"
+    },
+    {
+      "title": {
+        "en": "WhatsApp that names the property"
+      },
+      "body": {
+        "en": "Every link carries the property name and where the visitor came from, so the first message already makes sense. Also inside: an EMI calculator, sun path and facing, and a 360° view."
+      },
+      "shot": "adbrum/phone-property.png",
+      "focus": "50% 100%"
+    }
+  ],
+  "decision": {
+    "title": {
+      "en": "One page per reel"
+    },
+    "body": {
+      "en": "Every property has its own static page in both languages, and every WhatsApp link is built from the page itself: the property name and the source (reel, search, shared link) travel with the message. The agent knows what the visitor is asking about before they type a word."
+    }
+  },
+  "outcome": {
+    "en": "Proof that a small-town agency can have a site that answers the first five questions before anyone asks, in both languages its buyers speak."
+  },
+  "honesty": {
+    "en": "This is a concept demo. Listings, prices, documents and names on it are sample data, made to pitch the idea to the agency."
+  },
+  "gallery": [
+    {
+      "shot": "adbrum/desktop-home.png",
+      "alt": {
+        "en": "English home page with the search bar."
+      }
+    },
+    {
+      "shot": "adbrum/home-tamil.png",
+      "alt": {
+        "en": "The same home page in Tamil."
+      }
+    },
+    {
+      "shot": "adbrum/phone-home.png",
+      "alt": {
+        "en": "Home page on a phone."
+      }
+    },
+    {
+      "shot": "adbrum/plot-layout.png",
+      "alt": {
+        "en": "Plot layout with available, reserved and sold plots."
+      }
+    },
+    {
+      "shot": "adbrum/listing-compare.png",
+      "alt": {
+        "en": "Three properties compared side by side."
+      }
+    },
+    {
+      "shot": "adbrum/town-map.png",
+      "alt": {
+        "en": "Illustrated town map with property pins."
+      }
+    }
+  ],
+  "play": "adbrum"
+}

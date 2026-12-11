@@ -1,0 +1,64 @@
+---
+/**
+ * First visit per session (max ~1.15s): 5×5 pulli fade in, one line loops around them into a "K",
+ * the mark lifts and the hero is revealed. Pure CSS animation, so it can never trap the page:
+ * if JS fails it still ends on its own. Skipped for reduced motion, repeat visits and a cached portrait.
+ */
+import { catmullRomPath } from '../../lib/curves';
+import { useStrings, type Lang } from '../../i18n';
+const s = useStrings(Astro.props.lang as Lang);
+const u = 22;
+const dots = Array.from({ length: 25 }, (_, i) => ({ x: (i % 5) * u, y: Math.floor(i / 5) * u, d: (i % 5) + Math.floor(i / 5) }));
+// An outlined "K" traced by one closed line that wraps the stem and both arms of the 5×5 grid.
+const K = [
+  [11, -6], [11, 27], [47, 9], [83.5, -8.9], [96, -6], [100, 3], [92.5, 9], [58, 26.5], [24, 44], [58, 61.5],
+  [92.5, 79], [100, 87], [96, 96], [83.5, 97], [47, 79], [11, 61], [11, 94], [6, 101], [-6, 101], [-11, 94],
+  [-11, -6], [-6, -13], [6, -13],
+].map(([x, y]) => ({ x, y }));
+const kPath = catmullRomPath(K, true, 0.42);
+const inK = (x: number, y: number) => x === 0 || (Math.abs(y - (44 - x / 2)) < 1 && y <= 44) || (Math.abs(y - (44 + x / 2)) < 1 && y >= 44);
+---
+<div class="pre" aria-hidden="true" data-preloader>
+  <svg class="pre-mark" viewBox="-24 -24 136 136" width="136" height="136">
+    {dots.map((d) => <circle class:list={['pre-dot', inK(d.x, d.y) && 'is-k']} cx={d.x} cy={d.y} r="2.4" style={`--d:${d.d}`} />)}
+    <path class="pre-line" d={kPath} pathLength="1" />
+  </svg>
+  <button type="button" class="pre-skip mono" data-pre-skip>{s.a11y.skipIntro}</button>
+</div>
+<script is:inline>
+  (function () {
+    var d = document.documentElement, show = false;
+    try { show = !sessionStorage.getItem('pulli-pre') && !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (!show) return;
+    d.classList.add('pre');
+    try { sessionStorage.setItem('pulli-pre', '1'); } catch (e) {}
+    var end = function () { d.classList.add('pre-done'); setTimeout(function () { d.classList.remove('pre'); }, 260); };
+    var skip = function () { end(); off(); };
+    var off = function () { ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach(function (e) { removeEventListener(e, skip); }); };
+    ['keydown', 'pointerdown', 'wheel', 'touchstart'].forEach(function (e) { addEventListener(e, skip, { passive: true }); });
+    setTimeout(function () { off(); d.classList.remove('pre'); }, 1400);
+  })();
+</script>
+<style>
+  .pre { display: none; }
+  :global(html.pre) .pre {
+    position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: var(--ground);
+    animation: pre-lift 300ms var(--ease-out-soft) 880ms both;
+  }
+  :global(html.pre.pre-done) .pre { animation: pre-lift 240ms var(--ease-out-soft) both; }
+  .pre-dot { fill: var(--chalk); opacity: 0; animation: pre-dot 260ms var(--ease-out-soft) both; animation-delay: calc(var(--d) * 28ms); }
+  .pre-line {
+    fill: none; stroke: var(--turmeric); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 1; stroke-dashoffset: 1; animation: pre-draw 560ms cubic-bezier(0.6, 0.05, 0.3, 1) 220ms forwards;
+  }
+  .pre-mark { width: clamp(150px, 14vw, 210px); height: auto; animation: pre-mark 300ms var(--ease-out-soft) 820ms both; overflow: visible; }
+  .pre-dot:not(.is-k) { animation: pre-dot 260ms var(--ease-out-soft) both, pre-fade 200ms ease 700ms forwards; animation-delay: calc(var(--d) * 28ms), 700ms; }
+  .pre-skip { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); color: var(--dust); padding: 10px 14px; border-radius: 999px; opacity: 0; animation: pre-dot 300ms ease 400ms both; }
+  .pre-skip:focus-visible { opacity: 1; }
+  @keyframes pre-dot { from { opacity: 0; transform: scale(0.2); transform-origin: center; transform-box: fill-box; } to { opacity: 1; } }
+  @keyframes pre-fade { to { opacity: 0.18; } }
+  @keyframes pre-draw { to { stroke-dashoffset: 0; } }
+  @keyframes pre-mark { to { transform: translateY(-36px) scale(0.72); opacity: 0; } }
+  @keyframes pre-lift { to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
+  @media (prefers-reduced-motion: reduce) { :global(html.pre) .pre { display: none; } }
+</style>

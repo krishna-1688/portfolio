@@ -1,0 +1,19 @@
+---
+import PlayFrame from './PlayFrame.astro';
+import AdbrumPlots from './AdbrumPlots.astro';
+import StockCounter from './StockCounter.astro';
+import DentalTooth from './DentalTooth.astro';
+import JarvisOrb from './JarvisOrb.astro';
+import type { Project } from '../../lib/projects';
+import type { Lang } from '../../i18n';
+
+interface Props { project: Project; lang: Lang; size?: 'card' | 'case'; vtName?: string }
+const { project, lang, size = 'card', vtName } = Astro.props;
+const uid = `${project.key}-${size}`;
+---
+<PlayFrame project={project} size={size} vtName={vtName}>
+  {project.play === 'adbrum' && <AdbrumPlots lang={lang} uid={uid} />}
+  {project.play === 'stock' && <StockCounter lang={lang} />}
+  {project.play === 'dental' && <DentalTooth lang={lang} />}
+  {project.play === 'jarvis' && <JarvisOrb lang={lang} />}
+</PlayFrame>

@@ -1,0 +1,364 @@
+---
+/** Contact (spec 7.10): four-step brief that writes the message; the kolam closes on send. */
+import SectionHead from './SectionHead.astro';
+import Icon from '../ui/Icon.astro';
+import { makeKolam, PRESETS } from '../../lib/kolam';
+import { contact } from '../../config/site';
+import { useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const c = s.contact;
+const k = makeKolam({ ...PRESETS.contact, pitch: 64 });
+const needs = Object.entries(c.needs);
+const budgets = Object.values(c.budgets);
+const timelines = Object.values(c.timelines);
+const stepNames = [c.steps.need, c.steps.scope, c.steps.details, c.steps.review];
+const routes = { wa: contact.whatsapp, email: contact.email };
+---
+<section id="contact" class="section contact wrap" data-nav-section="contact" aria-labelledby="contact-title">
+  <div class="ct-grid">
+    <div class="ct-left">
+      <SectionHead id="contact-title" label={s.sections.contactLabel} title={s.sections.contactTitle} />
+      <p class="ct-intro" data-reveal>{c.intro}</p>
+      <figure class="ct-kolam" data-ct-kolam role="img" aria-label={c.kolam}>
+        <svg viewBox={`-10 -10 ${k.width + 20} ${k.height + 20}`} aria-hidden="true">
+          <path class="ct-k-ghost" d={k.paths[0]} />
+          <path class="ct-k-line" d={k.paths[0]} pathLength="1" />
+          {k.dots.map((d, i) => <circle class="ct-k-dot" cx={d.x} cy={d.y} r="4.2" style={`--i:${i}`} />)}
+        </svg>
+        <span class="ct-end" data-line-end aria-hidden="true"></span>
+      </figure>
+    </div>
+
+    <div class="ct-right">
+      <noscript><p class="ct-noscript">{c.noscript}{routes.email && <> <a href={`mailto:${routes.email}`}>{routes.email}</a></>}</p></noscript>
+      <form class="ct-form" data-ct novalidate data-wa={routes.wa ?? ''} data-email={routes.email ?? ''}
+        data-strings={JSON.stringify({ msg: c.msg, errors: c.errors, copied: c.copied, openedWa: c.openedWa, openedEmail: c.openedEmail, stepOf: c.stepOf })}>
+        <ol class="ct-tabs" role="list">
+          {stepNames.map((n, i) => (
+            <li><button type="button" class="ct-tab" data-ct-tab={i} aria-current={i === 0 ? 'step' : undefined} disabled={i > 0}>
+              <span class="ct-tab-n mono">0{i + 1}</span><span class="ct-tab-name">{n}</span>
+            </button></li>
+          ))}
+        </ol>
+        <div class="ct-track" aria-hidden="true"><span class="ct-fill" data-ct-fill></span></div>
+        <p class="ct-sr" data-ct-live role="status" aria-live="polite"></p>
+
+        <fieldset class="ct-step is-active" data-ct-step="0" aria-describedby="ct-q1h">
+          <legend class="ct-q">{c.q1}</legend>
+          <p class="ct-hint mono" id="ct-q1h">{c.q1hint}</p>
+          <div class="ct-cards" data-field="needs">
+            {needs.map(([key, label]) => (
+              <label class="ct-card" data-cursor="pick">
+                <input type="checkbox" name="needs" value={label} data-key={key} />
+                <span class="ct-check" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" pathLength="1" /></svg></span>
+                <span class="ct-card-t">{label}</span>
+              </label>
+            ))}
+          </div>
+          <p class="ct-err" id="err-needs" data-err="needs"></p>
+        </fieldset>
+
+        <fieldset class="ct-step" data-ct-step="1">
+          <legend class="ct-sr">{c.steps.scope}</legend>
+          <fieldset class="ct-sub" aria-describedby="err-budget">
+            <legend class="ct-q">{c.budget}</legend>
+            <div class="ct-cards ct-cards-sm" data-field="budget">
+              {budgets.map((b) => (<label class="ct-card ct-radio"><input type="radio" name="budget" value={b} /><span class="ct-check" aria-hidden="true"></span><span class="ct-card-t">{b}</span></label>))}
+            </div>
+            <p class="ct-err" id="err-budget" data-err="budget"></p>
+          </fieldset>
+          <fieldset class="ct-sub" aria-describedby="err-timeline">
+            <legend class="ct-q">{c.timeline}</legend>
+            <div class="ct-cards ct-cards-sm" data-field="timeline">
+              {timelines.map((b) => (<label class="ct-card ct-radio"><input type="radio" name="timeline" value={b} /><span class="ct-check" aria-hidden="true"></span><span class="ct-card-t">{b}</span></label>))}
+            </div>
+            <p class="ct-err" id="err-timeline" data-err="timeline"></p>
+          </fieldset>
+        </fieldset>
+
+        <fieldset class="ct-step" data-ct-step="2">
+          <legend class="ct-sr">{c.steps.details}</legend>
+          <div class="ct-fields">
+            <label class="ct-in"><span class="ct-lab">{c.name}</span>
+              <input name="name" autocomplete="name" required aria-describedby="err-name" data-cursor="text" /><p class="ct-err" id="err-name" data-err="name"></p></label>
+            <label class="ct-in"><span class="ct-lab">{c.business} <span class="ct-opt">({c.optional})</span></span>
+              <input name="business" autocomplete="organization" data-cursor="text" /></label>
+            <label class="ct-in ct-wide"><span class="ct-lab">{c.reach}</span>
+              <input name="reach" autocomplete="email" inputmode="email" required aria-describedby="ct-reachh err-reach" data-cursor="text" />
+              <span class="ct-hint mono" id="ct-reachh">{c.reachHint}</span><p class="ct-err" id="err-reach" data-err="reach"></p></label>
+            <label class="ct-in ct-wide"><span class="ct-lab">{c.message} <span class="ct-opt">({c.optional})</span></span>
+              <textarea name="message" rows="4" maxlength="1200" placeholder={c.messagePh} data-cursor="text"></textarea></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="ct-step" data-ct-step="3">
+          <legend class="ct-q">{c.reviewTitle}</legend>
+          <div class="ct-msg-wrap">
+            <pre class="ct-msg" data-ct-msg tabindex="0"></pre>
+            <span class="ct-msg-tail" aria-hidden="true"></span>
+          </div>
+          <div class="ct-sends">
+            {routes.wa && (
+              <a class="btn btn-primary btn-sm" data-ct-send="whatsapp" href="#" target="_blank" rel="noopener noreferrer" data-magnetic="8" data-cursor="send">
+                <span class="roll"><span>{c.sendWa}</span><span aria-hidden="true">{c.sendWa}</span></span>
+                <span class="btn-chip" aria-hidden="true"><Icon name="whatsapp" size={16} /><Icon name="whatsapp" size={16} /></span></a>
+            )}
+            {routes.email && (
+              <a class={`btn ${routes.wa ? 'btn-ghost' : 'btn-primary'} btn-sm`} data-ct-send="email" href="#" data-magnetic="8" data-cursor="send">
+                <span class="roll"><span>{c.sendEmail}</span><span aria-hidden="true">{c.sendEmail}</span></span>
+                <span class="btn-chip" aria-hidden="true"><Icon name="mail" size={16} /><Icon name="mail" size={16} /></span></a>
+            )}
+            <button type="button" class={`btn ${routes.wa || routes.email ? 'btn-ghost' : 'btn-primary'} btn-sm`} data-ct-copy>
+              <span class="roll"><span>{c.copy}</span><span aria-hidden="true">{c.copy}</span></span>
+              <span class="btn-chip" aria-hidden="true"><Icon name="copy" size={16} /><Icon name="copy" size={16} /></span>
+            </button>
+          </div>
+          {!routes.wa && !routes.email && <p class="ct-hint mono">{c.copyOnly}</p>}
+          <p class="ct-done mono" data-ct-done role="status"></p>
+        </fieldset>
+
+        <div class="ct-nav">
+          <button type="button" class="ct-back" data-ct-back hidden><Icon name="arrow" size={16} /><span>{c.back}</span></button>
+          <span class="ct-count mono" data-ct-count>1 / 4</span>
+          <button type="submit" class="btn btn-primary btn-sm" data-ct-next data-magnetic="8">
+            <span class="roll"><span>{c.next}</span><span aria-hidden="true">{c.next}</span></span>
+            <span class="btn-chip" aria-hidden="true"><Icon name="arrow" size={16} /><Icon name="arrow" size={16} /></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 6vw, 110px); align-items: start; }
+  .ct-left { position: sticky; top: 110px; }
+  .ct-intro { color: var(--chalk-2); font-size: 18px; line-height: 1.6; max-width: 38ch; margin-top: 24px; }
+  .ct-kolam { position: relative; margin: clamp(32px, 5vw, 56px) 0 0; width: min(100%, 340px); }
+  .ct-kolam svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ct-k-ghost { fill: none; stroke: var(--rule); stroke-width: 1.2; stroke-dasharray: 3 6; }
+  .ct-k-line { fill: none; stroke: var(--chalk); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0.25; }
+  :global(html.js) .ct-kolam:not(.is-in) .ct-k-line { stroke-dashoffset: 1; }
+  .ct-kolam.is-in .ct-k-line { transition: stroke-dashoffset 2.4s cubic-bezier(0.45, 0.05, 0.3, 1); }
+  .ct-kolam.is-closed .ct-k-line { stroke-dashoffset: 0; stroke: var(--turmeric); transition: stroke-dashoffset 1.4s var(--ease-out-soft), stroke 600ms ease 1.2s; }
+  .ct-k-dot { fill: var(--turmeric); transform-box: fill-box; transform-origin: center; }
+  .ct-kolam.is-closed .ct-k-dot { animation: ct-pulse 900ms var(--ease-spring) both; animation-delay: calc(1.2s + var(--i) * 28ms); }
+  .ct-end { position: absolute; left: 50%; bottom: -24px; width: 2px; height: 2px; }
+  @keyframes ct-pulse { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.9); } }
+
+  .ct-form { position: relative; border: 1px solid var(--rule); border-radius: 28px; background: var(--ground-2); padding: clamp(22px, 3vw, 40px); }
+  .ct-noscript { color: var(--chalk-2); margin-bottom: 16px; }
+  .ct-tabs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .ct-tab { width: 100%; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; padding: 4px 2px 12px; color: var(--dust); text-align: left; cursor: pointer; transition: color 300ms; min-height: 44px; }
+  .ct-tab:disabled { cursor: default; opacity: 0.55; }
+  .ct-tab[aria-current='step'] { color: var(--chalk); }
+  .ct-tab.is-done { color: var(--chalk-2); }
+  .ct-tab:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 2px; border-radius: 6px; }
+  .ct-tab-n { font-size: 11px; }
+  .ct-tab-name { font-weight: 600; font-size: 15px; }
+  .ct-track { height: 2px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+  .ct-fill { display: block; height: 100%; width: 100%; background: var(--turmeric); transform-origin: left; transform: scaleX(0.25); transition: transform 700ms var(--ease-out-soft); }
+
+  .ct-step { border: 0; margin: 0; padding: 32px 0 8px; min-width: 0; }
+  :global(html.js) .ct-step:not(.is-active) { display: none; }
+  :global(html.js) .ct-step.is-active { animation: ct-in 520ms var(--ease-out-soft); }
+  .ct-step.is-back { animation-name: ct-in-back !important; }
+  @keyframes ct-in { from { opacity: 0; transform: translateX(24px); } }
+  @keyframes ct-in-back { from { opacity: 0; transform: translateX(-24px); } }
+  .ct-sub { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
+  .ct-q { float: left; width: 100%; font: 600 clamp(22px, 2.2vw, 30px)/1.15 var(--font-display); letter-spacing: -0.02em; padding: 0; margin-bottom: 8px; }
+  .ct-q + * { clear: both; }
+  .ct-hint { color: var(--dust); font-size: 12px; display: block; margin-top: 6px; }
+  .ct-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0; }
+
+  /* H18 option cards */
+  .ct-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .ct-cards-sm { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); margin-top: 12px; }
+  .ct-card {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 14px 16px; border-radius: 16px; cursor: pointer;
+    border: 1px solid var(--rule); background: var(--ground); transition: border-color 250ms ease, background-color 250ms ease, transform 400ms var(--ease-spring);
+  }
+  .ct-cards-sm .ct-card { min-height: 50px; padding: 10px 14px; }
+  .ct-card:hover { border-color: var(--dust); transform: translateY(-2px); }
+  .ct-card:active { transform: scale(0.98); }
+  .ct-card input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .ct-card:has(input:focus-visible) { outline: 2px solid var(--turmeric); outline-offset: 2px; }
+  .ct-card:has(input:checked) { border-color: var(--turmeric); background: color-mix(in srgb, var(--turmeric) 9%, var(--ground)); }
+  .ct-check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--dust); transition: background-color 250ms ease, border-color 250ms ease; }
+  .ct-radio .ct-check { border-radius: 50%; }
+  .ct-check svg { width: 18px; height: 18px; fill: none; stroke: var(--ground); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .ct-check path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 360ms var(--ease-out-soft) 80ms; }
+  .ct-card:has(input:checked) .ct-check { background: var(--turmeric); border-color: var(--turmeric); }
+  .ct-card:has(input:checked) .ct-check path { stroke-dashoffset: 0; }
+  .ct-radio .ct-check::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--ground); transform: scale(0); transition: transform 300ms var(--ease-spring); }
+  .ct-radio:has(input:checked) .ct-check::after { transform: scale(1); }
+  .ct-card-t { font-weight: 500; font-size: 15.5px; line-height: 1.3; }
+
+  .ct-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ct-wide { grid-column: 1 / -1; }
+  .ct-in { display: grid; gap: 8px; align-content: start; }
+  .ct-lab { font-weight: 600; font-size: 15px; }
+  .ct-opt { color: var(--dust); font-weight: 400; }
+  .ct-in input, .ct-in textarea {
+    width: 100%; border: 1px solid var(--rule); border-radius: 14px; background: var(--ground); color: var(--chalk);
+    font: 400 16.5px/1.4 var(--font-body); padding: 14px 16px; transition: border-color 200ms ease;
+  }
+  .ct-in input { height: 54px; }
+  .ct-in textarea { resize: vertical; min-height: 110px; }
+  .ct-in :is(input, textarea):hover { border-color: var(--dust); }
+  .ct-in :is(input, textarea):focus-visible { outline: 2px solid var(--turmeric); outline-offset: 1px; border-color: transparent; }
+  .ct-in :is(input, textarea)[aria-invalid='true'] { border-color: var(--error, #E5674F); }
+  .ct-in textarea::placeholder { color: var(--dust); }
+  .ct-err { color: var(--error, #E5674F); font-size: 14px; min-height: 0; margin: 0; }
+  .ct-err:not(:empty) { margin-top: 8px; animation: ct-shake 360ms ease; }
+  @keyframes ct-shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+  .ct-msg-wrap { position: relative; margin-top: 18px; }
+  .ct-msg {
+    margin: 0; white-space: pre-wrap; word-break: break-word; font: 400 15.5px/1.6 var(--font-body); color: var(--chalk);
+    background: var(--ground); border: 1px solid var(--rule); border-radius: 18px 18px 18px 4px; padding: 20px 22px; max-height: 340px; overflow: auto;
+  }
+  .ct-msg:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 2px; }
+  .ct-sends { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .ct-done { color: var(--turmeric); font-size: 13px; min-height: 1.4em; margin-top: 14px; }
+
+  .ct-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--rule); }
+  .ct-back { display: inline-flex; align-items: center; gap: 8px; color: var(--chalk-2); min-height: 44px; padding: 0 6px; cursor: pointer; }
+  .ct-back :global(svg) { transform: rotate(180deg); transition: transform 300ms var(--ease-out-soft); }
+  .ct-back:hover :global(svg) { transform: rotate(180deg) translateX(4px); }
+  .ct-back:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 2px; border-radius: 8px; }
+  .ct-count { color: var(--dust); font-size: 12px; margin-right: auto; margin-left: 8px; }
+  .ct-back[hidden] + .ct-count { margin-left: 0; }
+  :global(html:not(.js)) .ct-nav, :global(html:not(.js)) .ct-tabs, :global(html:not(.js)) .ct-track { display: none; }
+
+  @media (max-width: 960px) {
+    .ct-grid { grid-template-columns: 1fr; }
+    .ct-left { position: static; }
+    .ct-kolam { width: min(70%, 260px); }
+  }
+  @media (max-width: 560px) {
+    .ct-cards, .ct-fields { grid-template-columns: 1fr; }
+    .ct-tab-name { font-size: 13px; }
+    .ct-form { border-radius: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.js) .ct-kolam:not(.is-in) .ct-k-line { stroke-dashoffset: 0.25; }
+    .ct-kolam .ct-k-line { transition: none !important; }
+    .ct-kolam.is-closed .ct-k-dot, .ct-err:not(:empty), :global(html.js) .ct-step.is-active { animation: none; }
+    .ct-card, .ct-fill, .ct-check path { transition: none; }
+  }
+</style>
+
+<script>
+  import { buildMessage, subjectFor, validateStep, type Brief, type StepErrors } from '../../lib/brief';
+  import { waLink, mailLink } from '../../lib/wa';
+  import { reducedMotion } from '../../lib/motion';
+
+  const form = document.querySelector<HTMLFormElement>('[data-ct]');
+  const kolam = document.querySelector<HTMLElement>('[data-ct-kolam]');
+  if (kolam) new IntersectionObserver(([e], io) => { if (e!.isIntersecting) { kolam.classList.add('is-in'); io.disconnect(); } }, { threshold: 0.4 }).observe(kolam);
+
+  if (form) {
+    const S = JSON.parse(form.dataset.strings!) as { msg: Parameters<typeof buildMessage>[1]; errors: Record<string, string>; copied: string; openedWa: string; openedEmail: string; stepOf: string };
+    const steps = [...form.querySelectorAll<HTMLElement>('[data-ct-step]')];
+    const tabs = [...form.querySelectorAll<HTMLButtonElement>('[data-ct-tab]')];
+    const fillBar = form.querySelector<HTMLElement>('[data-ct-fill]')!;
+    const live = form.querySelector<HTMLElement>('[data-ct-live]')!;
+    const back = form.querySelector<HTMLButtonElement>('[data-ct-back]')!;
+    const next = form.querySelector<HTMLButtonElement>('[data-ct-next]')!;
+    const count = form.querySelector<HTMLElement>('[data-ct-count]')!;
+    const msgEl = form.querySelector<HTMLElement>('[data-ct-msg]')!;
+    const done = form.querySelector<HTMLElement>('[data-ct-done]')!;
+    let cur = 0, furthest = 0;
+
+    const brief = (): Brief => {
+      const fd = new FormData(form);
+      const str = (k: string) => String(fd.get(k) ?? '');
+      return { needs: fd.getAll('needs').map(String), budget: str('budget'), timeline: str('timeline'), name: str('name'), business: str('business'), reach: str('reach'), message: str('message') };
+    };
+
+    const showErrors = (e: StepErrors) => {
+      const fields = steps[cur]!.querySelectorAll<HTMLElement>('[data-err]');
+      let first: HTMLElement | null = null;
+      fields.forEach((el) => {
+        const key = el.dataset.err as keyof StepErrors;
+        const err = e[key];
+        el.textContent = err ? (err === 'invalid' ? S.errors.reachBad! : S.errors[key]!) : '';
+        const input = form.querySelector<HTMLInputElement>(`[name="${key}"]`);
+        const target = form.querySelector<HTMLElement>(`[data-field="${key}"] input`) ?? input;
+        if (input && (key === 'name' || key === 'reach')) input.setAttribute('aria-invalid', String(!!err));
+        if (err && !first) first = target;
+      });
+      if (first) { (first as HTMLElement).focus(); live.textContent = S.errors.summary!; }
+      return !first;
+    };
+
+    const go = (to: number, focus = true) => {
+      const dir = to < cur ? 'back' : 'fwd';
+      cur = to; furthest = Math.max(furthest, to);
+      steps.forEach((st, i) => { st.classList.toggle('is-active', i === to); st.classList.toggle('is-back', i === to && dir === 'back'); });
+      tabs.forEach((t, i) => {
+        t.disabled = i > furthest;
+        t.classList.toggle('is-done', i < furthest && i !== to);
+        if (i === to) t.setAttribute('aria-current', 'step'); else t.removeAttribute('aria-current');
+      });
+      fillBar.style.transform = `scaleX(${(to + 1) / 4})`;
+      back.hidden = to === 0;
+      next.hidden = to === 3;
+      count.textContent = `${to + 1} / 4`;
+      live.textContent = S.stepOf.replace('{n}', String(to + 1));
+      if (to === 3) render();
+      if (focus) {
+        const target = steps[to]!.querySelector<HTMLElement>('legend.ct-q') ? steps[to]!.querySelector<HTMLElement>('input, [data-ct-msg]') : steps[to]!.querySelector<HTMLElement>('input');
+        target?.focus({ preventScroll: true });
+        const top = form.getBoundingClientRect().top;
+        if (top < 0 || top > innerHeight * 0.5) form.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      }
+    };
+
+    const render = () => {
+      const b = brief();
+      const text = buildMessage(b, S.msg);
+      msgEl.textContent = text;
+      const wa = form.querySelector<HTMLAnchorElement>('[data-ct-send="whatsapp"]');
+      const em = form.querySelector<HTMLAnchorElement>('[data-ct-send="email"]');
+      if (wa) wa.href = waLink(form.dataset.wa!, text);
+      if (em) em.href = mailLink(form.dataset.email!, subjectFor(b, S.msg), text);
+      done.textContent = '';
+      kolam?.classList.remove('is-closed');
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (cur >= 3) return;
+      if (!showErrors(validateStep(cur, brief()))) return;
+      go(cur + 1);
+    });
+    back.addEventListener('click', () => go(Math.max(0, cur - 1)));
+    tabs.forEach((t, i) => t.addEventListener('click', () => {
+      if (i > cur) { for (let s = cur; s < i; s++) if (Object.keys(validateStep(s, brief())).length) { go(s); showErrors(validateStep(s, brief())); return; } }
+      go(i);
+    }));
+    // Clear an error as soon as it is fixed.
+    form.addEventListener('change', () => {
+      const e = validateStep(cur, brief());
+      steps[cur]!.querySelectorAll<HTMLElement>('[data-err]').forEach((el) => { if (el.textContent && !e[el.dataset.err as keyof StepErrors]) el.textContent = ''; });
+      form.querySelectorAll('[aria-invalid="true"]').forEach((el) => { if (!e[(el as HTMLInputElement).name as keyof StepErrors]) el.setAttribute('aria-invalid', 'false'); });
+    });
+
+    const close = (status: string) => {
+      done.textContent = status;
+      kolam?.classList.remove('is-closed'); void kolam?.getBoundingClientRect(); kolam?.classList.add('is-closed');
+    };
+    form.querySelectorAll<HTMLAnchorElement>('[data-ct-send]').forEach((a) =>
+      a.addEventListener('click', () => close(a.dataset.ctSend === 'whatsapp' ? S.openedWa : S.openedEmail)));
+    form.querySelector('[data-ct-copy]')!.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(msgEl.textContent ?? ''); close(S.copied); }
+      catch { const r = document.createRange(); r.selectNodeContents(msgEl); getSelection()?.removeAllRanges(); getSelection()?.addRange(r); }
+    });
+    go(0, false);
+  }
+</script>

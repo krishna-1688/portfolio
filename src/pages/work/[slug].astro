@@ -1,0 +1,10 @@
+---
+import { getCollection } from 'astro:content';
+import CasePage from '../../views/CasePage.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('projects')).map((p) => ({ params: { slug: p.id } }));
+}
+const { slug } = Astro.params;
+---
+<CasePage lang="en" slug={slug!} />

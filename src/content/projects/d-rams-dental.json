@@ -1,0 +1,127 @@
+{
+  "order": 3,
+  "key": "dental",
+  "name": "D Rams Dental Cares",
+  "palette": "dental",
+  "kind": {
+    "en": "Website · Healthcare · Perambalur"
+  },
+  "oneLine": {
+    "en": "A clinic website where a 3D tooth, drawn entirely in code, opens up as you scroll to show what happens during treatment."
+  },
+  "status": null,
+  "headline": {
+    "value": "3D",
+    "caption": {
+      "en": "tooth drawn in code, no model file"
+    }
+  },
+  "stack": [
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "Three.js"
+  ],
+  "links": {
+    "live": null,
+    "code": null
+  },
+  "cover": "dental/desktop-hero.png",
+  "coverAlt": {
+    "en": "D Rams Dental Cares home page in deep teal: 'Painless treatment. Every step explained. No surprises.' beside a 3D tooth."
+  },
+  "phone": "dental/phone-hero.png",
+  "phoneAlt": {
+    "en": "The clinic home page on a phone, with Book on WhatsApp and Call the clinic buttons."
+  },
+  "problem": {
+    "en": "Many people put off the dentist because they don't know what will happen in the chair. A clinic site full of stock photos doesn't help with that."
+  },
+  "features": [
+    {
+      "title": {
+        "en": "A tooth that opens as you scroll"
+      },
+      "body": {
+        "en": "The 3D tooth turns and opens in three steps, so you see what happens before you sit in the chair. There is a still fallback for slow phones."
+      },
+      "shot": "dental/desktop-cross-section.png",
+      "focus": "20% 50%"
+    },
+    {
+      "title": {
+        "en": "Booking that opens WhatsApp"
+      },
+      "body": {
+        "en": "Pick the closest treatment and the message is written for you. Nothing is confirmed until the clinic replies."
+      },
+      "shot": "dental/desktop-booking.png",
+      "focus": "30% 80%"
+    },
+    {
+      "title": {
+        "en": "Everything a patient asks first"
+      },
+      "body": {
+        "en": "Doctors, services, opening hours and the map, on one clear page."
+      },
+      "shot": "dental/desktop-hero.png",
+      "focus": "30% 50%"
+    },
+    {
+      "title": {
+        "en": "No framework, fast on any phone"
+      },
+      "body": {
+        "en": "Plain HTML, CSS and JavaScript, with Three.js only for the tooth."
+      },
+      "shot": "dental/phone-cross-section.png",
+      "focus": "50% 30%"
+    }
+  ],
+  "decision": {
+    "title": {
+      "en": "The tooth is maths, not a model file"
+    },
+    "body": {
+      "en": "There is no 3D file to download. The tooth is built from code when the page loads, so it costs a few kilobytes instead of a few megabytes, and its inside layers can be cut away cleanly as you scroll."
+    }
+  },
+  "outcome": {
+    "en": "A healthcare site that explains instead of decorates: the treatment is shown before it is booked, and booking is one message away."
+  },
+  "honesty": null,
+  "gallery": [
+    {
+      "shot": "dental/desktop-hero.png",
+      "alt": {
+        "en": "Home page with the 3D tooth."
+      }
+    },
+    {
+      "shot": "dental/desktop-cross-section.png",
+      "alt": {
+        "en": "The tooth cut open: step two, 'We show you what we can see'."
+      }
+    },
+    {
+      "shot": "dental/phone-hero.png",
+      "alt": {
+        "en": "Home page on a phone."
+      }
+    },
+    {
+      "shot": "dental/phone-cross-section.png",
+      "alt": {
+        "en": "The tooth cross-section on a phone."
+      }
+    },
+    {
+      "shot": "dental/desktop-booking.png",
+      "alt": {
+        "en": "Booking page with treatment choices."
+      }
+    }
+  ],
+  "play": "dental"
+}

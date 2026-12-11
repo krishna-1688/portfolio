@@ -1,0 +1,64 @@
+---
+/** Line-and-dot drawings, one per service. Paths use pathLength=1 so CSS can draw them. */
+interface Props { n: 1 | 2 | 3 | 4 | 5; class?: string }
+const { n, class: cls } = Astro.props;
+const grid = Array.from({ length: 6 }, (_, y) => Array.from({ length: 8 }, (_, x) => ({ x: 20 + x * 40, y: 20 + y * 40 }))).flat();
+---
+<svg class:list={['glyph', `glyph-${n}`, cls]} viewBox="0 0 320 220" aria-hidden="true" focusable="false">
+  <g class="glyph-dots">{grid.map((d) => <circle cx={d.x} cy={d.y} r="1.6" />)}</g>
+  <g class="glyph-lines" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    {n === 1 && (<>
+      <path pathLength="1" d="M40 30h240a10 10 0 0 1 10 10v140a10 10 0 0 1-10 10H40a10 10 0 0 1-10-10V40a10 10 0 0 1 10-10z" />
+      <path pathLength="1" d="M30 60h260" />
+      <path pathLength="1" class="acc" d="M60 95h120M60 120h80" />
+      <path pathLength="1" d="M60 150h44a8 8 0 0 1 0 16H60a8 8 0 0 1 0-16z" />
+      <path pathLength="1" d="M210 90h50v70h-50z" />
+    </>)}
+    {n === 2 && (<>
+      <path pathLength="1" d="M110 60L60 110l50 50" />
+      <path pathLength="1" d="M210 60l50 50-50 50" />
+      <path pathLength="1" class="acc" d="M180 50l-40 120" />
+    </>)}
+    {n === 3 && (<>
+      <path pathLength="1" d="M40 180h240M40 180V40" />
+      <path pathLength="1" class="acc" d="M40 180C120 180 120 40 280 40" />
+      <circle class="glyph-ball" cx="280" cy="40" r="8" />
+    </>)}
+    {n === 4 && (<>
+      <path pathLength="1" d="M40 30h240v160H40z" />
+      <path pathLength="1" d="M40 60h240M100 60v130" />
+      <path pathLength="1" class="acc" d="M130 160l30-30 30 18 40-50 30 20" />
+      <path pathLength="1" d="M55 80h30M55 100h30M55 120h30" />
+    </>)}
+    {n === 5 && (<>
+      <path pathLength="1" class="acc" d="M160 40c50 0 80 30 80 70s-30 70-80 70-80-30-80-70 30-70 80-70z" />
+      <path pathLength="1" d="M228 72l12-2 2 12" />
+      <path pathLength="1" d="M140 110l14 14 28-30" />
+    </>)}
+  </g>
+</svg>
+<style>
+  .glyph { width: 100%; height: auto; }
+  .glyph-dots circle { fill: var(--dust); opacity: 0.5; }
+  .glyph-lines { stroke: var(--chalk); stroke-width: 2; }
+  .glyph-lines .acc { stroke: var(--turmeric); }
+  .glyph-ball { fill: var(--turmeric); stroke: none; }
+  .glyph path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  :global(.is-drawing) > .glyph path, .glyph.is-drawing path { animation: glyph-draw 1200ms var(--ease-out-soft) both; }
+  :global(.is-drawing) > .glyph path:nth-child(2), .glyph.is-drawing path:nth-child(2) { animation-delay: 120ms; }
+  :global(.is-drawing) > .glyph path:nth-child(3), .glyph.is-drawing path:nth-child(3) { animation-delay: 240ms; }
+  :global(.is-drawing) > .glyph path:nth-child(4), .glyph.is-drawing path:nth-child(4) { animation-delay: 360ms; }
+  @keyframes glyph-draw { from { stroke-dashoffset: 1; } }
+</style>
+<style is:global>
+  /* Looping version, used while a service row is open (spec 7.6). */
+  .glyph.is-looping path { animation: glyph-loop 3.2s var(--ease-out-soft) infinite; }
+  .glyph.is-looping path:nth-child(2) { animation-delay: 150ms; }
+  .glyph.is-looping path:nth-child(3) { animation-delay: 300ms; }
+  .glyph.is-looping path:nth-child(4) { animation-delay: 450ms; }
+  .glyph.is-looping path:nth-child(5) { animation-delay: 600ms; }
+  .glyph-3.is-looping .glyph-ball { animation: glyph-ball 3.2s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+  @keyframes glyph-loop { 0% { stroke-dashoffset: 1; } 45%, 80% { stroke-dashoffset: 0; opacity: 1; } 95% { opacity: 0; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 1; } }
+  @keyframes glyph-ball { 0%, 10% { transform: translate(-240px, 140px); } 55%, 85% { transform: none; } 100% { transform: none; opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .glyph.is-looping path, .glyph.is-looping .glyph-ball { animation: none; } }
+</style>

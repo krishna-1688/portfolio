@@ -1,0 +1,121 @@
+---
+import { useStrings, type Lang } from '../../i18n';
+interface Props { lang: Lang }
+const s = useStrings(Astro.props.lang);
+---
+<div class="cursor" aria-hidden="true" data-cursor-root data-labels={JSON.stringify(s.cursor)}>
+  <div class="c-trail">{Array.from({ length: 7 }, (_, i) => <i style={`--k:${i}`}></i>)}</div>
+  <div class="c-dot">
+    <span class="c-label"></span>
+    <svg class="c-play" viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+    <svg class="c-drag" viewBox="0 0 40 16" width="38" height="16"><path d="M8 2L2 8l6 6M32 2l6 6-6 6M2 8h36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+  </div>
+</div>
+
+<style>
+  .cursor { position: fixed; inset: 0; pointer-events: none; z-index: 9999; display: none; }
+  :global(html.has-cursor) .cursor { display: block; }
+  :global(html.has-cursor), :global(html.has-cursor *) { cursor: none; }
+  :global(html.has-cursor) :is(input, textarea, select, [contenteditable]) { cursor: auto; }
+  :global(html.has-cursor.cursor-off) .cursor { opacity: 0; }
+  :global(html.has-cursor.cursor-off), :global(html.has-cursor.cursor-off *) { cursor: auto; }
+
+  .c-dot {
+    position: absolute; left: 0; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+    background: var(--chalk); color: var(--ground); display: grid; place-items: center;
+    transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0);
+    transition: width 320ms var(--ease-spring), height 320ms var(--ease-spring), margin 320ms var(--ease-spring),
+      background-color 260ms, border-color 260ms, opacity 200ms;
+    border: 1.5px solid transparent;
+  }
+  .c-label { font-family: var(--font-body); font-size: 14px; font-weight: 500; opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 300ms var(--ease-spring); white-space: nowrap; }
+  .c-play, .c-drag { position: absolute; opacity: 0; transform: scale(0.6); transition: opacity 200ms, transform 300ms var(--ease-spring); }
+
+  .c-trail i {
+    position: absolute; left: 0; top: 0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+    background: var(--chalk); opacity: calc(0.42 - var(--k) * 0.05);
+    transform: translate3d(var(--tx, -100px), var(--ty, -100px), 0) scale(calc(1 - var(--k) * 0.1));
+    transition: opacity 200ms;
+  }
+
+  /* Link / button without a state: 36px outline ring */
+  .cursor[data-state='link'] .c-dot { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: transparent; border-color: var(--chalk); }
+  /* open / view / send: 88px turmeric circle with the word */
+  .cursor:is([data-state='open'], [data-state='view'], [data-state='send'], [data-state='play'], [data-state='drag']) .c-dot {
+    width: 88px; height: 88px; margin: -44px 0 0 -44px; background: var(--turmeric); color: var(--ground);
+  }
+  .cursor:is([data-state='open'], [data-state='view'], [data-state='send']) .c-label { opacity: 1; transform: none; }
+  .cursor[data-state='play'] .c-play, .cursor[data-state='drag'] .c-drag { opacity: 1; transform: none; }
+  .cursor[data-state='text'] .c-dot { width: 2px; height: 26px; margin: -13px 0 0 -1px; border-radius: 2px; }
+  .cursor:not([data-state='default']) .c-trail i { opacity: 0; }
+  .cursor.is-down .c-dot { scale: 0.85; }
+  .cursor.is-out .c-dot, .cursor.is-out .c-trail i { opacity: 0; }
+</style>
+
+<script>
+  import { canHoverFx, finePointer, reducedMotion, onReducedMotionChange } from '../../lib/motion';
+  import { onPointer } from '../../lib/pointer';
+
+  const root = document.querySelector<HTMLElement>('[data-cursor-root]');
+  if (root && finePointer() && !reducedMotion()) init(root);
+
+  function init(root: HTMLElement) {
+    const html = document.documentElement;
+    const dot = root.querySelector<HTMLElement>('.c-dot')!;
+    const label = root.querySelector<HTMLElement>('.c-label')!;
+    const trail = [...root.querySelectorAll<HTMLElement>('.c-trail i')];
+    const labels: Record<string, string> = JSON.parse(root.dataset.labels || '{}');
+    html.classList.add('has-cursor');
+    root.dataset.state = 'default';
+
+    let tx = -100, ty = -100, x = -100, y = -100;
+    const pts = trail.map(() => ({ x: -100, y: -100 }));
+    let raf = 0;
+    const loop = () => {
+      x += (tx - x) * 0.2; y += (ty - y) * 0.2;
+      dot.style.setProperty('--cx', `${x}px`); dot.style.setProperty('--cy', `${y}px`);
+      let px = x, py = y, moving = Math.abs(tx - x) + Math.abs(ty - y) > 0.1;
+      pts.forEach((p, i) => {
+        p.x += (px - p.x) * 0.45; p.y += (py - p.y) * 0.45 + 0.15; // a hint of falling flour
+        trail[i].style.setProperty('--tx', `${p.x}px`); trail[i].style.setProperty('--ty', `${p.y}px`);
+        if (Math.abs(px - p.x) + Math.abs(py - p.y) > 0.3) moving = true;
+        px = p.x; py = p.y;
+      });
+      raf = moving ? requestAnimationFrame(loop) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+
+    onPointer((p) => {
+      if (p.type !== 'mouse' && p.type !== 'pen') return;
+      tx = p.x; ty = p.y;
+      root.classList.toggle('is-out', !p.inside);
+      if (x === -100) { x = tx; y = ty; pts.forEach((q) => { q.x = tx; q.y = ty; }); }
+      kick();
+    });
+
+    const setState = (state: string, word = '') => {
+      if (root.dataset.state === state && label.textContent === word) return;
+      root.dataset.state = state;
+      label.textContent = word;
+    };
+    document.addEventListener('pointerover', (e) => {
+      const t = e.target as HTMLElement;
+      const tagged = t.closest<HTMLElement>('[data-cursor]');
+      if (tagged) {
+        const st = tagged.dataset.cursor!;
+        return setState(st, tagged.dataset.cursorLabel || labels[st] || '');
+      }
+      if (t.closest('a, button, [role="button"], label, summary, select, [data-cursor-link]')) return setState('link');
+      setState('default');
+    });
+    document.addEventListener('pointerdown', () => root.classList.add('is-down'));
+    document.addEventListener('pointerup', () => root.classList.remove('is-down'));
+
+    // Hidden while a form field is focused
+    const isField = (el: Element | null) => !!el?.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), textarea, select, [contenteditable="true"]');
+    document.addEventListener('focusin', (e) => html.classList.toggle('cursor-off', isField(e.target as Element)));
+    document.addEventListener('focusout', () => setTimeout(() => html.classList.toggle('cursor-off', isField(document.activeElement)), 0));
+
+    onReducedMotionChange((r) => { if (r) { html.classList.remove('has-cursor'); cancelAnimationFrame(raf); } else if (canHoverFx()) html.classList.add('has-cursor'); });
+  }
+</script>

@@ -1,0 +1,354 @@
+---
+import Monogram from './Monogram.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import ServiceGlyph from './ServiceGlyph.astro';
+import { localize, useStrings, type Lang } from '../../i18n';
+import { site } from '../../config/site';
+
+interface Props { lang: Lang; path?: string }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const home = localize('/', lang);
+const to = (hash: string) => `${home}${hash}`;
+const services = [1, 2, 3, 4, 5].map((n) => ({ n: n as 1 | 2 | 3 | 4 | 5, ...s.services[`s${n}` as 's1'] }));
+const items = [
+  { id: 'work', label: s.nav.work, href: to('#work') },
+  { id: 'services', label: s.nav.services, href: to('#services'), mega: true },
+  { id: 'about', label: s.nav.about, href: to('#about') },
+  { id: 'contact', label: s.nav.contact, href: to('#contact') },
+];
+---
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a href={home} class="brand" aria-label={s.a11y.home}>
+      <Monogram size={30} />
+      <span class="brand-name">{site.shortName}</span>
+    </a>
+
+    <nav class="nav" aria-label={s.a11y.mainNav}>
+      <div class="nav-list" data-nav>
+        <span class="nav-indicator" aria-hidden="true" data-nav-indicator></span>
+        <ul class="nav-ul">
+        {items.map((it) => (
+          <li class:list={['nav-item', it.mega && 'has-mega']} data-nav-item={it.id}>
+            {it.mega ? (
+              <>
+                <a href={it.href} class="nav-link" data-nav-link={it.id}>
+                  <span class="roll"><span>{it.label}</span><span aria-hidden="true">{it.label}</span></span>
+                </a>
+                <button type="button" class="mega-toggle" aria-expanded="false" aria-controls="mega-services" data-mega-toggle>
+                  <span class="visually-hidden">{s.nav.servicesMenu}</span>
+                  <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                </button>
+              </>
+            ) : (
+              <a href={it.href} class="nav-link" data-nav-link={it.id}>
+                <span class="roll"><span>{it.label}</span><span aria-hidden="true">{it.label}</span></span>
+              </a>
+            )}
+          </li>
+        ))}
+        </ul>
+      </div>
+    </nav>
+
+    <div class="actions">
+      <ThemeToggle lang={lang} class="hdr" />
+      <Button href={to('#contact')} size="sm" class="start-btn">{s.nav.start}</Button>
+      <button type="button" class="menu-btn" aria-haspopup="dialog" aria-controls="mobile-menu" data-menu-open>
+        <span class="visually-hidden">{s.a11y.openMenu}</span>
+        <span class="menu-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mega" id="mega-services" data-mega inert>
+    <div class="wrap mega-inner">
+      <div class="mega-panel">
+        <p class="label">{s.nav.servicesMenu}</p>
+        <ol class="mega-list">
+          {services.map((sv, i) => (
+            <li>
+              <a href={to('#services')} class="mega-row" data-mega-row={i} data-service-link={sv.n}>
+                <span class="mono mega-n">{String(sv.n).padStart(2, '0')}</span>
+                <span class="mega-title">{sv.title}</span>
+                <span class="mega-line">{sv.line}</span>
+                <span class="mega-arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <a href={to('#services')} class="link mono mega-all">{s.nav.allServices} <span class="ext" aria-hidden="true">→</span></a>
+      </div>
+      <div class="mega-preview" aria-hidden="true">
+        {services.map((sv, i) => (
+          <div class:list={['mega-glyph', i === 0 && 'is-active']} data-mega-glyph={i}>
+            <ServiceGlyph n={sv.n} />
+            <span class="mono">{String(sv.n).padStart(2, '0')} / 05</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</header>
+
+<dialog class="mobile-menu" id="mobile-menu" aria-label={s.a11y.mainNav} data-mobile-menu>
+  <svg class="mm-line" viewBox="0 0 400 800" preserveAspectRatio="none" aria-hidden="true">
+    <path pathLength="1" d="M380 40C200 60 40 120 60 240s300 120 300 260-260 120-300 220" />
+  </svg>
+  <div class="mm-top wrap">
+    <a href={home} class="brand" aria-label={s.a11y.home}><Monogram size={30} /><span class="brand-name">{site.shortName}</span></a>
+    <button type="button" class="menu-btn is-close" data-menu-close>
+      <span class="visually-hidden">{s.a11y.closeMenu}</span>
+      <Icon name="close" size={22} />
+    </button>
+  </div>
+  <nav class="wrap mm-nav" aria-label={s.a11y.mainNav}>
+    <ol>
+      {items.map((it, i) => (
+        <li style={`--i:${i}`}>
+          <a href={it.href} class="mm-link" data-menu-link><span class="mono">{String(i + 1).padStart(2, '0')}</span>{it.label}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <div class="wrap mm-foot">
+    <ThemeToggle lang={lang} class="mm" />
+    <Button href={to('#contact')} size="sm" data-menu-link>{s.nav.start}</Button>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    transition: transform 420ms var(--ease-out-soft), background-color 300ms, backdrop-filter 300ms;
+  }
+  .header-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; height: var(--header-h); transition: height 320ms var(--ease-out-soft); }
+  .site-header.is-compact { background: color-mix(in srgb, var(--ground) 78%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); box-shadow: 0 1px 0 var(--rule); }
+  .site-header.is-compact .header-inner { height: 60px; }
+  .site-header.is-hidden { transform: translateY(-110%); }
+  .site-header.mega-open { background: var(--ground); }
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header.is-compact { background: var(--ground); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  }
+
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--chalk); min-height: 44px; }
+  .brand-name { font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: -0.02em; }
+
+  .brand { justify-self: start; }
+  .nav { justify-self: center; }
+  .nav-ul { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .nav-list {
+    position: relative; display: flex; align-items: center; padding: 5px;
+    border: 1px solid var(--rule); border-radius: 999px; background: color-mix(in srgb, var(--ground) 70%, transparent);
+  }
+  .nav-item { z-index: 1; position: relative; display: flex; align-items: center; }
+  .nav-link {
+    display: inline-flex; align-items: center; height: 38px; padding: 0 16px; border-radius: 999px;
+    font-size: 15px; font-weight: 500; color: var(--chalk-2); transition: color 260ms var(--ease-out-soft);
+  }
+  .has-mega .nav-link { padding-right: 6px; }
+  .nav-link.is-on { color: var(--ground); }
+  .nav-link:is(:hover, :focus-visible):not(.is-on) { color: var(--chalk); }
+  .mega-toggle { display: grid; place-items: center; width: 24px; height: 38px; margin-right: 6px; color: inherit; border-radius: 999px; transition: transform 300ms var(--ease-out-soft); }
+  .nav-item.is-on .mega-toggle { color: var(--ground); }
+  .mega-toggle[aria-expanded='true'] svg { transform: rotate(180deg); }
+  .mega-toggle svg { transition: transform 300ms var(--ease-out-soft); }
+  /* H3: the chalk pill slides between items with a 300ms spring */
+  .nav-indicator {
+    position: absolute; z-index: 0; top: 5px; left: 0; height: 38px; width: 0; border-radius: 999px; background: var(--chalk);
+    opacity: 0; transform: translateX(var(--x, 0)); width: var(--w, 0);
+    transition: transform 300ms var(--ease-spring), width 300ms var(--ease-spring), opacity 200ms;
+  }
+  .nav-indicator.is-visible { opacity: 1; }
+
+  .actions { display: flex; align-items: center; gap: 4px; justify-self: end; }
+  .start-btn { margin-left: 8px; }
+  .menu-btn { display: none; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--chalk); color: var(--ground); margin-left: 4px; }
+  .menu-dots { display: grid; grid-template-columns: repeat(2, 5px); gap: 5px; }
+  .menu-dots i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; transition: transform 300ms var(--ease-spring); }
+  .menu-btn:is(:hover, :focus-visible) .menu-dots i:nth-child(1) { transform: translate(-2px, -2px); }
+  .menu-btn:is(:hover, :focus-visible) .menu-dots i:nth-child(2) { transform: translate(2px, -2px); }
+  .menu-btn:is(:hover, :focus-visible) .menu-dots i:nth-child(3) { transform: translate(-2px, 2px); }
+  .menu-btn:is(:hover, :focus-visible) .menu-dots i:nth-child(4) { transform: translate(2px, 2px); }
+
+  /* Mega-menu */
+  .mega {
+    position: absolute; inset: 100% 0 auto 0; background: var(--ground); border-bottom: 1px solid var(--rule);
+    clip-path: inset(0 0 100% 0); visibility: hidden;
+    transition: clip-path 520ms var(--ease-out-soft), visibility 0s linear 520ms;
+  }
+  .mega.is-open { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 520ms var(--ease-out-soft), visibility 0s; }
+  .mega-inner { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; padding-block: 32px 40px; }
+  .mega-list { list-style: none; margin: 16px 0 20px; padding: 0; border-top: 1px solid var(--rule); }
+  .mega-list li { border-bottom: 1px solid var(--rule); }
+  .mega-row {
+    display: grid; grid-template-columns: 48px 1fr 24px; grid-template-rows: auto auto; column-gap: 12px; align-items: baseline;
+    padding: 14px 8px; border-radius: 12px; transition: background-color 260ms, padding 320ms var(--ease-out-soft);
+  }
+  .mega-n { color: var(--dust); grid-row: 1 / 3; }
+  .mega-title { font-family: var(--font-display); font-size: 24px; color: var(--chalk); letter-spacing: -0.02em; }
+  .mega-line { grid-column: 2; font-size: 14px; color: var(--dust); }
+  .mega-arrow { grid-row: 1; grid-column: 3; color: var(--dust); opacity: 0; transform: translateX(-8px); transition: transform 320ms var(--ease-out-soft), opacity 320ms; }
+  .mega-row.is-active { background: var(--ground-2); padding-left: 16px; }
+  .mega-row.is-active .mega-n, .mega-row.is-active .mega-arrow { color: var(--turmeric); opacity: 1; transform: none; }
+  .mega-preview { position: relative; border-radius: 20px; background: var(--ground-2); border: 1px solid var(--rule); min-height: 280px; overflow: hidden; }
+  .mega-glyph { position: absolute; inset: 0; display: grid; place-items: center; padding: 28px; opacity: 0; transition: opacity 420ms var(--ease-out-soft); }
+  .mega-glyph.is-active { opacity: 1; }
+  .mega-glyph .mono { position: absolute; left: 20px; bottom: 16px; color: var(--dust); }
+
+  /* Mobile menu */
+  .mobile-menu {
+    position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0;
+    background: var(--ground); color: var(--chalk); overflow: auto;
+    background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--dust) 35%, transparent) 1px, transparent 1.4px);
+    background-size: 24px 24px;
+  }
+  .mobile-menu::backdrop { background: var(--ground); }
+  .mobile-menu[open] { display: flex; flex-direction: column; animation: mm-in 420ms var(--ease-out-soft); }
+  @keyframes mm-in { from { opacity: 0; clip-path: circle(0% at calc(100% - 40px) 38px); } to { opacity: 1; clip-path: circle(150% at calc(100% - 40px) 38px); } }
+  .mm-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .mm-line path { fill: none; stroke: var(--turmeric); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 1; opacity: 0.6; }
+  .mobile-menu[open] .mm-line path { animation: mm-draw 1400ms var(--ease-out-soft) both 200ms; }
+  @keyframes mm-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .mm-top { display: flex; justify-content: space-between; align-items: center; height: var(--header-h); position: relative; }
+  .menu-btn.is-close { display: grid; }
+  .mm-nav { flex: 1; display: flex; align-items: center; position: relative; }
+  .mm-nav ol { list-style: none; margin: 0; padding: 0; width: 100%; }
+  .mm-nav li { border-bottom: 1px solid var(--rule); overflow: hidden; }
+  .mm-link {
+    display: flex; align-items: baseline; gap: 14px; padding: 14px 0; font-family: var(--font-display); font-weight: 600;
+    font-size: clamp(44px, 13vw, 88px); line-height: 1; letter-spacing: -0.04em; color: var(--chalk);
+  }
+  .mm-link .mono { font-size: 13px; color: var(--turmeric); letter-spacing: 0; }
+  .mobile-menu[open] .mm-link { animation: mm-link 640ms var(--ease-out-soft) both; animation-delay: calc(120ms + var(--i) * 70ms); }
+  @keyframes mm-link { from { transform: translateY(105%); } }
+  .mm-foot { display: flex; align-items: center; gap: 8px; padding-block: 24px 32px; position: relative; flex-wrap: wrap; }
+
+  @media (max-width: 1080px) {
+    .nav-link { padding: 0 12px; font-size: 14px; }
+    .start-btn { display: none; }
+  }
+  @media (max-width: 860px) {
+    .header-inner { grid-template-columns: 1fr auto; }
+    .nav, .actions :global(.theme-toggle.hdr) { display: none; }
+    .menu-btn { display: grid; }
+    .mega { display: none; }
+  }
+</style>
+
+<script>
+  import { finePointer, reducedMotion } from '../../lib/motion';
+
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const list = header.querySelector<HTMLElement>('[data-nav]')!;
+  const indicator = header.querySelector<HTMLElement>('[data-nav-indicator]')!;
+  const links = [...header.querySelectorAll<HTMLAnchorElement>('[data-nav-link]')];
+  let activeId: string | null = document.body.dataset.navActive || null;
+
+  /* ── Sliding pill (H3) ── */
+  function moveTo(id: string | null) {
+    const item = id ? list.querySelector<HTMLElement>(`[data-nav-item="${id}"]`) : null;
+    links.forEach((l) => l.classList.toggle('is-on', !!id && l.dataset.navLink === id));
+    list.querySelectorAll('[data-nav-item]').forEach((li) => li.classList.toggle('is-on', (li as HTMLElement).dataset.navItem === id));
+    if (!item) { indicator.classList.remove('is-visible'); return; }
+    indicator.style.setProperty('--x', `${item.offsetLeft}px`);
+    indicator.style.setProperty('--w', `${item.offsetWidth}px`);
+    indicator.classList.add('is-visible');
+  }
+  list.querySelectorAll<HTMLElement>('[data-nav-item]').forEach((li) => {
+    li.addEventListener('pointerenter', () => moveTo(li.dataset.navItem!));
+    li.addEventListener('focusin', () => moveTo(li.dataset.navItem!));
+  });
+  list.addEventListener('pointerleave', () => moveTo(activeId));
+  list.addEventListener('focusout', (e) => { if (!list.contains(e.relatedTarget as Node)) moveTo(activeId); });
+
+  // Active section on the home page
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-nav-section]')];
+  if (sections.length && 'IntersectionObserver' in window) {
+    const visible = new Map<string, number>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => visible.set((e.target as HTMLElement).dataset.navSection!, e.isIntersecting ? e.intersectionRatio : 0));
+      let best: string | null = null, max = 0;
+      visible.forEach((r, id) => { if (r > max) { max = r; best = id; } });
+      activeId = best;
+      if (!list.matches(':hover') && !list.contains(document.activeElement)) moveTo(activeId);
+    }, { threshold: [0, 0.15, 0.3, 0.5], rootMargin: '-20% 0px -40% 0px' });
+    sections.forEach((s) => io.observe(s));
+  } else moveTo(activeId);
+  window.addEventListener('resize', () => moveTo(activeId), { passive: true });
+  document.fonts?.ready.then(() => moveTo(activeId));
+
+  /* ── Compact / hide on scroll ── */
+  let lastY = window.scrollY, ticking = false;
+  function onScroll() {
+    const y = window.scrollY, dy = y - lastY;
+    header.classList.toggle('is-compact', y > 120);
+    if (!header.classList.contains('mega-open')) {
+      if (dy > 12 && y > 480) header.classList.add('is-hidden');
+      else if (dy < 0) header.classList.remove('is-hidden');
+    }
+    lastY = y; ticking = false;
+  }
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+  onScroll();
+
+  /* ── Mega-menu ── */
+  const mega = header.querySelector<HTMLElement>('[data-mega]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-mega-toggle]')!;
+  const megaItem = header.querySelector<HTMLElement>('.has-mega')!;
+  const rows = [...mega.querySelectorAll<HTMLElement>('[data-mega-row]')];
+  const glyphs = [...mega.querySelectorAll<HTMLElement>('[data-mega-glyph]')];
+  let closeTimer = 0;
+  function setOpen(open: boolean, focusFirst = false) {
+    clearTimeout(closeTimer);
+    mega.classList.toggle('is-open', open);
+    header.classList.toggle('mega-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) { mega.removeAttribute('inert'); setRow(0); if (focusFirst) rows[0]?.focus(); }
+    else mega.setAttribute('inert', '');
+  }
+  function setRow(i: number) {
+    rows.forEach((r, j) => r.classList.toggle('is-active', i === j));
+    glyphs.forEach((g, j) => {
+      const on = i === j;
+      g.classList.toggle('is-active', on);
+      if (on && !reducedMotion()) { g.classList.remove('is-drawing'); void g.offsetWidth; g.classList.add('is-drawing'); }
+    });
+  }
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true', true));
+  if (finePointer()) {
+    megaItem.addEventListener('pointerenter', () => { clearTimeout(closeTimer); closeTimer = window.setTimeout(() => setOpen(true), 120); });
+    megaItem.addEventListener('pointerleave', () => { clearTimeout(closeTimer); closeTimer = window.setTimeout(() => setOpen(false), 260); });
+    mega.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+    mega.addEventListener('pointerleave', () => { closeTimer = window.setTimeout(() => setOpen(false), 260); });
+  }
+  rows.forEach((r, i) => {
+    r.addEventListener('pointerenter', () => setRow(i));
+    r.addEventListener('focus', () => setRow(i));
+    r.addEventListener('click', () => setOpen(false));
+  });
+  mega.addEventListener('keydown', (e) => {
+    const i = rows.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); rows[(i + 1) % rows.length].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); rows[(i - 1 + rows.length) % rows.length].focus(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mega.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
+  });
+  document.addEventListener('focusin', (e) => {
+    if (mega.classList.contains('is-open') && !mega.contains(e.target as Node) && !megaItem.contains(e.target as Node)) setOpen(false);
+  });
+
+  /* ── Mobile menu ── */
+  const dialog = document.querySelector<HTMLDialogElement>('[data-mobile-menu]')!;
+  const openBtn = header.querySelector<HTMLButtonElement>('[data-menu-open]')!;
+  openBtn.addEventListener('click', () => { dialog.showModal(); document.documentElement.classList.add('menu-open'); });
+  dialog.querySelector('[data-menu-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { document.documentElement.classList.remove('menu-open'); openBtn.focus({ preventScroll: true }); });
+  dialog.querySelectorAll<HTMLAnchorElement>('[data-menu-link]').forEach((a) => a.addEventListener('click', () => dialog.close()));
+  window.matchMedia('(min-width: 861px)').addEventListener('change', (m) => { if (m.matches && dialog.open) dialog.close(); });
+</script>

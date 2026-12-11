@@ -1,0 +1,369 @@
+---
+/** Selected work (section 7.4): stack view (pinned stacking cards) and list view (cursor-follow preview). */
+import { Picture } from 'astro:assets';
+import SectionHead from './SectionHead.astro';
+import PlayPanel from '../play/PlayPanel.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { getProjects } from '../../lib/projects';
+import { panelPalettes } from '../../config/tokens';
+import { localize, useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const w = s.work;
+const projects = await getProjects(lang);
+const total = String(projects.length).padStart(2, '0');
+const caseUrl = (slug: string) => localize(`/work/${slug}`, lang);
+const showYear = projects.some((p) => p.year);
+---
+<section id="work" class="section work" data-nav-section="work" data-work data-view="stack">
+  <div class="wrap">
+    <SectionHead id="work-title" label={s.sections.workLabel} title={s.sections.workTitle} muted={s.sections.workTitleMuted}>
+      <div class="wv" role="group" aria-label={w.viewLabel} data-reveal>
+        <span class="wv-pill" aria-hidden="true"></span>
+        <button type="button" class="wv-btn" data-view-btn="stack" aria-pressed="true">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="4.5" width="11" height="9" rx="2" /><path d="M4.5 2.5h7" /></svg>{w.stack}
+        </button>
+        <button type="button" class="wv-btn" data-view-btn="list" aria-pressed="false">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11" /></svg>{w.list}
+        </button>
+      </div>
+    </SectionHead>
+  </div>
+
+  <!-- Stack view -->
+  <div class="stack wrap" data-stack>
+    {projects.map((p, i) => (
+      <article class="card" data-card data-slug={p.slug} style={`--i:${i}`} aria-labelledby={`card-${p.key}`}>
+        <div class="card-inner" data-cursor="open">
+          <div class="card-info">
+            <div class="card-top">
+              <p class="card-num mono">{p.n} <span>/ {total}</span></p>
+              <p class="card-kind mono"><i class="card-swatch" style={`background:${panelPalettes[p.palette].accent}`} aria-hidden="true"></i>{p.kind}</p>
+            </div>
+            <div class="card-mid">
+              <h3 class="card-name" id={`card-${p.key}`} data-vt-title><a href={caseUrl(p.slug)}>{p.name}</a></h3>
+              <p class="card-line">{p.oneLine}</p>
+              <ul class="card-tags" aria-label={s.case.builtWith}>
+                {p.stack.map((x) => <li class="pill">{x}</li>)}
+              </ul>
+              {p.status && <p class="card-status mono"><span aria-hidden="true"></span>{p.status}</p>}
+            </div>
+            <div class="card-foot">
+              <p class="card-fact">
+                <span class="card-fact-n">{p.headline.value}</span>
+                <span class="card-fact-c">{p.headline.caption}</span>
+              </p>
+              <div class="card-btns">
+                <Button href={caseUrl(p.slug)} size="sm" cursor="open" aria-label={`${w.openCase}: ${p.name}`}>{w.openCase}</Button>
+                {p.live && <Button href={p.live} variant="ghost" size="sm" icon="ext" external cursor="view">{w.liveDemo}</Button>}
+              </div>
+            </div>
+          </div>
+          <div class="card-media">
+            <PlayPanel project={p} lang={lang} />
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <!-- List view -->
+  <div class="wrap list-wrap" data-list hidden>
+    <ol class="wl" aria-label={w.listLabel}>
+      {projects.map((p, i) => (
+        <li class="wl-row" style={`--i:${i}`}>
+          <a href={caseUrl(p.slug)} class="wl-link" data-wl-i={i} data-cursor="open">
+            <span class="wl-n mono">{p.n}</span>
+            <span class="wl-name">{p.name}</span>
+            <span class="wl-kind">{p.kind}</span>
+            {showYear && <span class="wl-year mono">{p.year ?? ''}</span>}
+            <span class="wl-arrow" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+            <span class="wl-thumb" aria-hidden="true">
+              <Picture src={p.cover} alt="" widths={[240, 480]} sizes="120px" formats={['avif', 'webp']} loading="lazy" />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+    <div class="wl-prev" aria-hidden="true" data-wl-prev>
+      <div class="wl-reel">
+        {projects.map((p) => (
+          <div class="wl-slide">
+            <Picture src={p.cover} alt="" widths={[480, 800]} sizes="420px" formats={['avif', 'webp']} loading="lazy" />
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .work { padding-bottom: clamp(60px, 10vw, 140px); }
+  .work :global(.sh) { position: relative; }
+
+  /* view toggle */
+  .wv {
+    position: relative; display: inline-flex; gap: 0; padding: 4px; margin-top: 28px; border-radius: 99px;
+    border: 1px solid var(--rule); background: color-mix(in oklab, var(--ground-2) 70%, transparent);
+  }
+  .wv-pill {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: var(--pw, 90px); border-radius: 99px; background: var(--chalk);
+    transform: translateX(var(--px, 0px)); transition: transform 420ms var(--ease-spring), width 420ms var(--ease-spring);
+  }
+  .wv-btn {
+    position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px;
+    border: 0; background: none; border-radius: 99px; cursor: pointer; color: var(--chalk-2); font: 500 14px/1 var(--font-body);
+    transition: color 300ms ease;
+  }
+  .wv-btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+  .wv-btn[aria-pressed='true'] { color: var(--ground); }
+  .wv-btn:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 2px; }
+  :global(html:not(.js)) .wv { display: none; }
+
+  /* stack */
+  .stack { display: grid; gap: 8vh; margin-top: clamp(40px, 6vw, 72px); }
+  .card {
+    position: sticky; top: calc(84px + var(--i) * 18px);
+    height: min(calc(100svh - 120px), 740px); min-height: 600px;
+  }
+  .card-inner {
+    position: relative; height: 100%; display: grid; grid-template-columns: 5fr 7fr; gap: clamp(28px, 3.4vw, 56px);
+    padding: clamp(24px, 3vw, 44px); border-radius: 28px; overflow: hidden;
+    background: var(--ground-2); border: 1px solid var(--rule);
+    transform-origin: 50% 0;
+    transform: perspective(1600px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(calc(1 - var(--cover, 0) * 0.06));
+    transition: transform 600ms var(--ease-out-soft);
+    box-shadow: 0 -20px 60px -30px rgb(0 0 0 / 0.6);
+  }
+  .card-inner::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5;
+    background: var(--ground); opacity: calc(var(--cover, 0) * 0.6);
+  }
+  .card-info { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-width: 0; }
+  .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  .card-num { color: var(--turmeric); font-size: 13px; }
+  .card-num span { color: var(--dust); }
+  .card-kind { display: flex; align-items: center; gap: 8px; color: var(--dust); font-size: 12.5px; }
+  .card-swatch { width: 8px; height: 8px; border-radius: 50%; }
+  .card-name {
+    font: 600 clamp(40px, 5vw, 84px)/0.95 var(--font-display); letter-spacing: -0.035em; word-spacing: 0.06em;
+    margin: 0 0 20px; text-wrap: balance;
+  }
+  .card-name a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size 500ms var(--ease-out-soft); }
+  .card-name a:hover, .card-name a:focus-visible { background-size: 100% 2px; }
+  .card-line { color: var(--chalk-2); font-size: clamp(15px, 1.15vw, 17px); line-height: 1.55; max-width: 44ch; margin: 0 0 20px; }
+  .card-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+  .card-tags .pill { font-size: 12px; padding: 6px 11px; }
+  .card-status { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; font-size: 12px; color: var(--chalk-2); }
+  .card-status span { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--turmeric); }
+  .card-foot { display: grid; gap: 20px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  .card-fact { display: flex; align-items: baseline; gap: 14px; margin: 0; }
+  .card-fact-n { font: 600 clamp(44px, 4.4vw, 68px)/0.9 var(--font-display); color: var(--chalk); letter-spacing: -0.03em; }
+  .card-fact-c { color: var(--dust); font: 400 13px/1.35 var(--font-mono); max-width: 22ch; }
+  .card-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .card-media { position: relative; min-width: 0; }
+
+  /* list */
+  .list-wrap { margin-top: clamp(40px, 6vw, 72px); }
+  .wl { list-style: none; margin: 0; padding: 0; }
+  .wl-row { position: relative; }
+  .wl-row::before, .wl-row:last-child::after {
+    content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--rule);
+    transform: scaleX(0); transform-origin: 0 50%; transition: transform 1100ms var(--ease-out-soft) calc(var(--i) * 90ms);
+  }
+  .wl-row::before { top: 0; }
+  .wl-row:last-child::after { bottom: 0; }
+  .list-wrap.is-in .wl-row::before, .list-wrap.is-in .wl-row:last-child::after { transform: none; }
+  .wl-link {
+    display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 0.7fr) auto 48px; align-items: center; gap: 24px;
+    padding: clamp(22px, 2.6vw, 36px) 0; color: var(--chalk); text-decoration: none;
+    transition: opacity 400ms ease;
+  }
+  .wl-link:has(.wl-year) { grid-template-columns: 56px minmax(0, 1fr) minmax(0, 0.7fr) 64px 48px; }
+  .wl-n { color: var(--dust); font-size: 13px; }
+  .wl-name { font: 600 clamp(30px, 4.6vw, 68px)/1 var(--font-display); letter-spacing: -0.03em; }
+  .wl-kind { color: var(--dust); font-size: 14px; line-height: 1.4; }
+  .wl-year { color: var(--dust); font-size: 13px; }
+  .wl-n, .wl-name, .wl-kind, .wl-year { transition: transform 600ms var(--ease-out-soft), color 300ms ease; }
+  .wl-arrow {
+    width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--rule);
+    transition: transform 500ms var(--ease-out-soft), background-color 300ms ease, color 300ms ease, border-color 300ms ease;
+  }
+  .wl-thumb { display: none; }
+  .wl:has(.wl-link:hover) .wl-link:not(:hover) { opacity: 0.4; }
+  .wl-link:is(:hover, :focus-visible) :is(.wl-n, .wl-name, .wl-kind, .wl-year) { transform: translateX(24px); }
+  .wl-link:is(:hover, :focus-visible) .wl-name { color: var(--turmeric); }
+  .wl-link:is(:hover, :focus-visible) .wl-arrow { transform: rotate(-45deg); background: var(--chalk); color: var(--ground); border-color: var(--chalk); }
+  .wl-link:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 4px; border-radius: 8px; }
+
+  .wl-prev {
+    position: fixed; left: 0; top: 0; z-index: 40; width: clamp(280px, 26vw, 420px); aspect-ratio: 16 / 10;
+    border-radius: 14px; overflow: hidden; pointer-events: none; opacity: 0;
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.6); background: var(--ground-2);
+    will-change: transform, opacity;
+  }
+  .wl-reel { position: absolute; inset: 0; transform: translateY(calc(var(--slide, 0) * -100%)); transition: transform 700ms var(--ease-out-soft); }
+  .wl-slide { height: 100%; }
+  .wl-slide :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+  @media (hover: none), (pointer: coarse) {
+    .wl-prev { display: none; }
+    .wl-thumb { display: block; width: 96px; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); grid-row: 1; grid-column: -2; }
+    .wl-thumb :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .wl-arrow { display: none; }
+  }
+
+  @media (max-width: 900px) {
+    .stack { gap: 28px; }
+    .card { position: relative; top: 0; height: auto; min-height: 0; }
+    .card-inner { grid-template-columns: 1fr; transform: none; padding: 22px 18px 18px; border-radius: 22px; }
+    .card-inner::after { display: none; }
+    .card-media { order: 2; }
+    .card-foot { order: 3; }
+    .card-info { display: contents; }
+    .card-top { order: 0; }
+    .card-mid { order: 1; }
+    .card-name { font-size: clamp(36px, 10vw, 56px); }
+    .wl-link, .wl-link:has(.wl-year) { grid-template-columns: 36px minmax(0, 1fr) 96px; gap: 6px 14px; }
+    .wl-kind { grid-column: 2; font-size: 13px; }
+    .wl-year { display: none; }
+    .wl-name { font-size: clamp(26px, 7.4vw, 44px); }
+    .wl-thumb { grid-row: 1 / span 2; grid-column: 3; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card-inner { transition: none; transform: none !important; }
+    .wl-row::before, .wl-row:last-child::after { transition: none; transform: none; }
+    .wl-n, .wl-name, .wl-kind, .wl-year, .wl-arrow, .wv-pill { transition: none; }
+    .wl-link:is(:hover, :focus-visible) :is(.wl-n, .wl-name, .wl-kind, .wl-year), .wl-link:is(:hover, :focus-visible) .wl-arrow { transform: none; }
+    .wl-reel { transition: none; }
+  }
+</style>
+
+<script>
+  import { canHoverFx, reducedMotion } from '../../lib/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-work]');
+  if (root) {
+    const stackEl = root.querySelector<HTMLElement>('[data-stack]')!;
+    const listEl = root.querySelector<HTMLElement>('[data-list]')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-view-btn]')];
+    const pill = root.querySelector<HTMLElement>('.wv-pill')!;
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-card]')];
+
+    /* ---- view toggle ---- */
+    const placePill = () => {
+      const on = btns.find((b) => b.getAttribute('aria-pressed') === 'true')!;
+      pill.style.setProperty('--pw', `${on.offsetWidth}px`);
+      pill.style.setProperty('--px', `${on.offsetLeft - 4}px`);
+    };
+    const setView = (v: 'stack' | 'list', save = true) => {
+      root.dataset.view = v;
+      btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === v)));
+      stackEl.hidden = v !== 'stack';
+      listEl.hidden = v !== 'list';
+      placePill();
+      if (v === 'list') requestAnimationFrame(() => listEl.classList.add('is-in'));
+      else listEl.classList.remove('is-in');
+      if (save) try { sessionStorage.setItem('work-view', v); } catch {}
+      dispatchEvent(new Event('line:rebuild'));
+    };
+    btns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.viewBtn as 'stack' | 'list')));
+    let saved: string | null = null;
+    try { saved = sessionStorage.getItem('work-view'); } catch {}
+    setView(saved === 'list' ? 'list' : 'stack', false);
+    document.fonts?.ready.then(placePill);
+    addEventListener('resize', placePill, { passive: true });
+
+    /* ---- stack: each card shrinks and darkens as the next one covers it ---- */
+    const desktop = matchMedia('(min-width: 901px)');
+    let ticking = false, near = false;
+    const update = () => {
+      ticking = false;
+      if (!desktop.matches || stackEl.hidden) { cards.forEach((c) => c.style.removeProperty('--cover')); return; }
+      for (let i = 0; i < cards.length - 1; i++) {
+        const c = cards[i]!, next = cards[i + 1]!;
+        const h = c.offsetHeight;
+        const gap = next.getBoundingClientRect().top - c.getBoundingClientRect().top;
+        const cover = Math.min(1, Math.max(0, 1 - gap / h));
+        c.style.setProperty('--cover', cover.toFixed(3));
+      }
+    };
+    const onScroll = () => { if (near && !ticking) { ticking = true; requestAnimationFrame(update); } };
+    new IntersectionObserver(([e]) => { near = e!.isIntersecting; if (near) onScroll(); }, { rootMargin: '200px 0px' }).observe(stackEl);
+    addEventListener('scroll', onScroll, { passive: true });
+    desktop.addEventListener('change', update);
+
+    /* ---- H6: tilt toward the pointer, light follows it; no tilt over the playable area ---- */
+    if (canHoverFx()) {
+      for (const card of cards) {
+        const inner = card.querySelector<HTMLElement>('.card-inner')!;
+        const shot = card.querySelector<HTMLElement>('.pf-shot');
+        inner.addEventListener('pointermove', (e) => {
+          if (!desktop.matches) return;
+          const r = inner.getBoundingClientRect();
+          const overPlay = (e.target as Element).closest('[data-play-ui]');
+          const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+          inner.style.setProperty('--rx', overPlay ? '0deg' : `${(-ny * 3).toFixed(2)}deg`);
+          inner.style.setProperty('--ry', overPlay ? '0deg' : `${(nx * 3).toFixed(2)}deg`);
+          if (shot) {
+            const sr = shot.getBoundingClientRect();
+            shot.style.setProperty('--lx', `${e.clientX - sr.left}px`);
+            shot.style.setProperty('--ly', `${e.clientY - sr.top}px`);
+          }
+          inner.classList.add('is-hover');
+        });
+        inner.addEventListener('pointerleave', () => {
+          inner.style.setProperty('--rx', '0deg'); inner.style.setProperty('--ry', '0deg');
+          inner.classList.remove('is-hover');
+        });
+      }
+    }
+
+    /* ---- H7: list preview follows the cursor with a spring ---- */
+    const prev = root.querySelector<HTMLElement>('[data-wl-prev]')!;
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-wl-i]')];
+    if (canHoverFx()) {
+      let x = 0, y = 0, tx = 0, ty = 0, sc = 0.8, tsc = 0.8, op = 0, top = 0, raf = 0, rot = 0;
+      const W = () => prev.offsetWidth, H = () => prev.offsetHeight;
+      const step = () => {
+        raf = 0;
+        const dx = tx - x;
+        x += dx * 0.14; y += (ty - y) * 0.14; sc += (tsc - sc) * 0.16; op += (top - op) * 0.2;
+        rot += (Math.max(-6, Math.min(6, dx * 0.08)) - rot) * 0.2;
+        prev.style.transform = `translate3d(${x - W() / 2}px, ${y - H() / 2}px, 0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        prev.style.opacity = op.toFixed(3);
+        if (Math.abs(tx - x) > 0.3 || Math.abs(ty - y) > 0.3 || Math.abs(tsc - sc) > 0.002 || Math.abs(top - op) > 0.01 || Math.abs(rot) > 0.05) raf = requestAnimationFrame(step);
+      };
+      const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+      const list = root.querySelector<HTMLElement>('.wl')!;
+      list.addEventListener('pointermove', (e) => {
+        tx = e.clientX + W() / 2 + 28; ty = e.clientY - 20;
+        if (op < 0.01) { x = tx; y = ty; }
+        kick();
+      });
+      links.forEach((a) => a.addEventListener('pointerenter', () => {
+        prev.style.setProperty('--slide', a.dataset.wlI!);
+        top = 1; tsc = 1; kick();
+      }));
+      list.addEventListener('pointerleave', () => { top = 0; tsc = 0.8; kick(); });
+    }
+
+    /* ---- card -> case study morph: name the clicked card's title and screenshot only ---- */
+    type SwapEvent = Event & { viewTransition?: unknown; activation?: { entry?: { url?: string } } | null };
+    addEventListener('pageswap', (ev) => {
+      const e = ev as SwapEvent;
+      const url = e.activation?.entry?.url;
+      if (!e.viewTransition || !url || reducedMotion()) return;
+      const slug = new URL(url).pathname.match(/\/work\/([^/]+)/)?.[1];
+      const card = slug && cards.find((c) => c.dataset.slug === slug);
+      if (!card || stackEl.hidden) return;
+      const title = card.querySelector<HTMLElement>('[data-vt-title]');
+      const shot = card.querySelector<HTMLElement>('.pf-shot');
+      if (title) title.style.viewTransitionName = 'case-title';
+      if (shot) shot.style.viewTransitionName = 'case-shot';
+    });
+  }
+</script>

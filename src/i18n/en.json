@@ -1,0 +1,411 @@
+{
+  "meta": {
+    "homeTitle": "Krishna Kumar · Web designer and developer, Tamil Nadu",
+    "homeDescription": "Krishna Kumar designs and builds fast, bilingual websites and web apps for founders, creators and businesses. Every visit starts at a doorstep. I design the welcome.",
+    "notFoundTitle": "No kolam here yet · Krishna Kumar"
+  },
+  "a11y": {
+    "skip": "Skip to content",
+    "home": "Krishna Kumar, home",
+    "mainNav": "Main",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "footerNav": "Footer",
+    "external": "opens in a new tab",
+    "portraitAlt": "Portrait of Krishna Kumar",
+    "aboutPortraitAlt": "Krishna Kumar sitting on a grey block, smiling",
+    "langSwitch": "Read this page in English",
+    "skipIntro": "Skip intro"
+  },
+  "nav": {
+    "work": "Work",
+    "services": "Services",
+    "about": "About",
+    "contact": "Contact",
+    "start": "Start a project",
+    "servicesMenu": "What I do",
+    "allServices": "See all services"
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "hero": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good night"
+    },
+    "timeIn": "in Perambalur",
+    "title": "Every visit starts at a doorstep.",
+    "sub": "I design the welcome.",
+    "intro": "I'm Krishna Kumar, a web designer and developer from Perambalur. I build websites and web apps for founders, creators and businesses: fast, bilingual, and made to turn visitors into conversations.",
+    "ctaWork": "See the work",
+    "ctaStart": "Start a project",
+    "hint": "Move to scatter · click to draw a loop",
+    "titleSplit": "Every visit|starts at a|doorstep.",
+    "hintTouch": "Tap to draw a loop"
+  },
+  "sections": {
+    "workLabel": "Selected work",
+    "workTitle": "Don't just look.",
+    "workTitleMuted": "Play with it.",
+    "servicesLabel": "Services",
+    "servicesTitle": "What I can make for you.",
+    "aboutLabel": "About",
+    "aboutTitle": "Hello, I'm Krishna.",
+    "contactLabel": "Contact",
+    "contactTitle": "Let's draw your welcome."
+  },
+  "services": {
+    "s1": {
+      "title": "Web design",
+      "line": "Custom sites designed from a blank page, with a clear story and a look people remember.",
+      "tags": [
+        "Brand look",
+        "Page layout",
+        "Clear copy"
+      ]
+    },
+    "s2": {
+      "title": "Development",
+      "line": "Fast, accessible builds in Astro, React or plain code, that you can update yourself.",
+      "tags": [
+        "Astro and React",
+        "Accessible",
+        "Fast on any phone"
+      ]
+    },
+    "s3": {
+      "title": "Motion and interaction",
+      "line": "Scroll stories, playful details and 3D, used where they help.",
+      "tags": [
+        "Scroll stories",
+        "Small delights",
+        "3D where it helps"
+      ]
+    },
+    "s4": {
+      "title": "Web apps and dashboards",
+      "line": "Tools for daily work: orders, bookings, stock, records.",
+      "tags": [
+        "Roles and logins",
+        "WhatsApp orders",
+        "Daily reports"
+      ]
+    },
+    "s5": {
+      "title": "Care and growth",
+      "line": "Updates, speed checks and new pages after launch, every month.",
+      "tags": [
+        "Monthly updates",
+        "Speed checks",
+        "New pages"
+      ]
+    }
+  },
+  "footer": {
+    "links": "Links",
+    "elsewhere": "Elsewhere",
+    "github": "GitHub",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "backToTop": "Back to top",
+    "made": "Made in Perambalur and Chennai",
+    "portraits": "Portraits made with Gemini.",
+    "fonts": "Type: Clash Display and Satoshi (Fontshare), JetBrains Mono.",
+    "settings": "Settings"
+  },
+  "cursor": {
+    "open": "Open",
+    "view": "View",
+    "play": "Play",
+    "drag": "Drag",
+    "send": "Send"
+  },
+  "proof": {
+    "label": "In numbers",
+    "c1": "projects shipped",
+    "c2": "languages: Tamil and English",
+    "c3": "automated checks in Stock Portal",
+    "c4": "from page to WhatsApp",
+    "tap": "tap"
+  },
+  "welcome": {
+    "label": "The welcome",
+    "f1": "People find you everywhere.",
+    "f1sub": "A reel, a search, a link a friend shared.",
+    "f2": "Then they arrive at your door.",
+    "f2sub": "Every path ends on one page: your website.",
+    "f3": "What they find decides what they do.",
+    "f3sub": "A clear page makes the next step easy: a message, an email, a booking.",
+    "caption": "A good website is a good welcome: clear, quick and easy to reply to.",
+    "reel": "Reel",
+    "search": "Search",
+    "link": "Shared link",
+    "map": "On the map",
+    "searchQuery": "best place near me",
+    "linkText": "You have to see this place",
+    "site": "your-site.in",
+    "pageTitle": "Come on in.",
+    "pageSub": "Everything you need, on one clear page.",
+    "book": "Book",
+    "email": "Email",
+    "chat": "Hi! Is this available this week?"
+  },
+  "principles": {
+    "label": "What every project gets",
+    "p1": "Fast on a cheap phone.",
+    "p2": "Clear before clever.",
+    "p3": "Two languages, written properly.",
+    "p4": "Yours to own: domain, code and content."
+  },
+  "work": {
+    "viewLabel": "Choose a view",
+    "stack": "Stack",
+    "list": "List",
+    "openCase": "Open case study",
+    "liveDemo": "Live demo",
+    "code": "Code",
+    "project": "Project",
+    "kind": "Kind",
+    "year": "Year",
+    "listLabel": "All projects",
+    "playHint": "Playable",
+    "screenshotOf": "Screenshot of {name}"
+  },
+  "play": {
+    "adbrum": {
+      "label": "Sample layout",
+      "title": "Choose a plot",
+      "hint": "Tap a plot, or use the arrow keys.",
+      "grid": "Plot layout, 12 plots",
+      "plot": "Plot",
+      "size": "Size",
+      "facing": "Facing",
+      "status": "Status",
+      "price": "Price",
+      "cents": "cents",
+      "available": "Available",
+      "reserved": "Reserved",
+      "sold": "Sold",
+      "north": "North",
+      "east": "East",
+      "south": "South",
+      "west": "West",
+      "ask": "Ask on WhatsApp",
+      "road": "30 ft road",
+      "gate": "Entry gate",
+      "legend": "Key"
+    },
+    "stock": {
+      "label": "Demo data",
+      "title": "Count, then order",
+      "shop": "Demo Mart",
+      "from": "Order from Demo Mart",
+      "to": "Sunrise Biscuits & Snacks",
+      "p1": "Butter cookies",
+      "p2": "Marie biscuits",
+      "p3": "Cream wafers",
+      "unit": "pcs",
+      "fewer": "Fewer {item}",
+      "more": "More {item}",
+      "empty": "Add a quantity and the order writes itself.",
+      "send": "Send on WhatsApp",
+      "items": "items",
+      "now": "now",
+      "bubbleLabel": "Order message preview"
+    },
+    "dental": {
+      "label": "Drawn in code",
+      "hint": "Drag to turn",
+      "keys": "Arrow keys turn the tooth",
+      "slider": "Look inside",
+      "loading": "Drawing the tooth…",
+      "canvas": "3D tooth. Drag or use the arrow keys to turn it.",
+      "fallback": "Showing a screenshot: 3D isn't available here."
+    },
+    "jarvis": {
+      "label": "Demo answers",
+      "wake": "Hey Jarvis",
+      "idle": "Standing by",
+      "listening": "Listening",
+      "thinking": "Thinking",
+      "speaking": "Speaking",
+      "hello": "Say the word, or pick a question.",
+      "q1": "What's my attendance?",
+      "a1": "You're at 88% overall. Operating Systems is the tightest, with 2 classes to spare.",
+      "q2": "Can I skip a class tomorrow?",
+      "a2": "You can skip Data Structures tomorrow and stay above 75%. Not Operating Systems.",
+      "q3": "When's my next exam?",
+      "a3": "Operating Systems, CAT 2, on Monday at 9:30. Want a quick recap tonight?",
+      "wakeAnswer": "Yes? I'm listening.",
+      "answerLabel": "Jarvis says"
+    }
+  },
+  "case": {
+    "metaTitle": "{name}: case study · Krishna Kumar",
+    "back": "All work",
+    "problem": "The problem",
+    "built": "What I built",
+    "play": "Play with it",
+    "playNote": "A small working piece of the real thing.",
+    "gallery": "Gallery",
+    "hood": "Under the hood",
+    "builtWith": "Built with",
+    "decision": "One decision",
+    "outcome": "What it proves",
+    "note": "Honesty note",
+    "next": "Next project",
+    "close": "Close",
+    "prev": "Previous image",
+    "nextImg": "Next image",
+    "counter": "{n} of {total}",
+    "openImage": "Open image: {alt}",
+    "dialog": "Image viewer"
+  },
+  "servicesUi": {
+    "intro": "Five things I do, from the first sketch to the months after launch.",
+    "more": "More about {title}"
+  },
+  "sketch": {
+    "label": "Sketch your site",
+    "title": "Try your idea.",
+    "titleMuted": "See it in seconds.",
+    "intro": "Type a name, pick what it is and a mood. A sample site sketches itself here. Nothing is saved.",
+    "name": "Name",
+    "namePlaceholder": "Your business or idea",
+    "nameDefault": "Your name",
+    "type": "What is it?",
+    "mood": "Mood",
+    "shuffle": "Shuffle headline",
+    "send": "Send this idea to Krishna",
+    "copy": "Copy the idea",
+    "copied": "Idea copied.",
+    "openedWa": "WhatsApp opened with your idea.",
+    "openedEmail": "Your email app opened with your idea.",
+    "desktop": "Desktop preview",
+    "phone": "Phone preview",
+    "previewLabel": "Sample site preview for {name}",
+    "note": "A quick sketch, not a design. The real one starts with a conversation.",
+    "message": "Hi Krishna, I sketched a site for {name} ({type}, {mood}) on your portfolio. Can we talk?",
+    "subject": "A site idea for {name}"
+  },
+  "process": {
+    "label": "How we work",
+    "title": "Five dots,",
+    "titleMuted": "one line.",
+    "steps": {
+      "talk": {
+        "name": "Talk",
+        "text": "We talk about your goals, your visitors and what a good result looks like."
+      },
+      "sketch": {
+        "name": "Sketch",
+        "text": "You see a working direction early, not a static mock-up."
+      },
+      "build": {
+        "name": "Build",
+        "text": "I build it fast and clean, and share a preview link as it grows."
+      },
+      "launch": {
+        "name": "Launch",
+        "text": "It goes live on a domain in your name, tested on real phones."
+      },
+      "care": {
+        "name": "Care",
+        "text": "Optional monthly updates, speed checks and new pages."
+      }
+    }
+  },
+  "about": {
+    "body": "I grew up in Perambalur and I'm in my third year of computer science at VIT Chennai. I design and build websites because I like the moment a stranger becomes a customer: the first scroll, the first tap, the first message. I care about the details people don't notice but feel, like a page that loads instantly on a cheap phone or a form that writes the message for you. I work in Tamil and English, with founders, creators and local businesses who want a site that welcomes people properly.",
+    "based": "Based in",
+    "basedV": "Perambalur and Chennai, Tamil Nadu",
+    "study": "Studying",
+    "studyV": "B.Tech Computer Science, VIT Chennai",
+    "langs": "Languages",
+    "langsV": "Tamil and English",
+    "code": "Code",
+    "credit": "Portraits made with Gemini.",
+    "cv": "Download CV",
+    "hint": "Hover to see it in dots",
+    "portraitAlt": "Portrait of Krishna Kumar",
+    "status": "Availability",
+    "hintTouch": "Tap to see it in dots"
+  },
+  "contact": {
+    "intro": "Four short steps, about two minutes. I read every message myself and reply within one working day.",
+    "kolam": "A kolam, three quarters drawn. It closes when you send your message.",
+    "steps": {
+      "need": "Need",
+      "scope": "Scope",
+      "details": "Details",
+      "review": "Review"
+    },
+    "stepOf": "Step {n} of 4",
+    "q1": "What do you need?",
+    "q1hint": "Pick one or more.",
+    "needs": {
+      "design": "Website design",
+      "dev": "Development",
+      "motion": "Motion and interaction",
+      "app": "Web app or dashboard",
+      "care": "Care and updates",
+      "unsure": "Not sure yet"
+    },
+    "budget": "Budget",
+    "budgets": {
+      "b1": "Under ₹15,000",
+      "b2": "₹15,000–₹40,000",
+      "b3": "₹40,000–₹1,00,000",
+      "b4": "Above ₹1,00,000",
+      "b5": "Not sure yet"
+    },
+    "timeline": "Timeline",
+    "timelines": {
+      "t1": "As soon as possible",
+      "t2": "Within a month",
+      "t3": "In 2–3 months",
+      "t4": "Just exploring"
+    },
+    "name": "Your name",
+    "business": "Business or project name",
+    "optional": "optional",
+    "reach": "Email or phone",
+    "reachHint": "One is enough, so I can reply.",
+    "message": "Anything else?",
+    "messagePh": "What is it for, who visits, sites you like…",
+    "next": "Next",
+    "back": "Back",
+    "reviewTitle": "This is the exact message I'll receive.",
+    "edit": "Edit",
+    "sendWa": "Send on WhatsApp",
+    "sendEmail": "Send by email",
+    "copy": "Copy message",
+    "copied": "Message copied.",
+    "openedWa": "WhatsApp opened with your message.",
+    "openedEmail": "Your email app opened with your message.",
+    "copyOnly": "Copy the message to send it.",
+    "errors": {
+      "needs": "Pick at least one.",
+      "budget": "Pick a budget, or \"Not sure yet\".",
+      "timeline": "Pick a timeline.",
+      "name": "Please add your name.",
+      "reach": "Add an email or a phone number.",
+      "reachBad": "That doesn't look like an email or a phone number.",
+      "summary": "Please fix the highlighted fields."
+    },
+    "msg": {
+      "greeting": "Hi Krishna, I'm {name}",
+      "from": " from {business}",
+      "need": "I need: {list}",
+      "budgetLine": "Budget: {v}",
+      "timelineLine": "Timeline: {v}",
+      "reachLine": "Reach me at: {v}",
+      "subject": "Project enquiry from {name}"
+    },
+    "noscript": "This form needs JavaScript to write your message."
+  }
+}

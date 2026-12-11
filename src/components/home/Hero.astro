@@ -1,0 +1,177 @@
+---
+import { Picture } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import { useStrings, type Lang } from '../../i18n';
+import { contact } from '../../config/site';
+import { heroPortrait } from '../../config/assets';
+import Preloader from './Preloader.astro';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const lines = s.hero.titleSplit.split('|').map((l) => l.split(' '));
+---
+<Preloader lang={lang} />
+<section class="hero wrap" aria-labelledby="hero-title" data-hero>
+  <div class="grid-12 hero-grid">
+    <div class="hero-copy">
+      <p class="greet mono" data-greeting data-greetings={JSON.stringify(s.hero.greeting)}>
+        <span class="greet-en" lang="en" data-greet-en>Hello</span>
+        <span class="greet-time"><span class="live-dot" aria-hidden="true"></span><time data-greet-time>--:--</time> {s.hero.timeIn}</span>
+      </p>
+      <h1 id="hero-title" class="h-display hero-title" data-hover-words aria-label={s.hero.title}>
+        {lines.map((words, li) => (
+          <span class="line" aria-hidden="true" style={`--li:${li}`}>
+            {words.map((w, i) => <><span class="w"><span class="wi" style={`--wi:${i}`}>{w}</span></span>{i < words.length - 1 ? ' ' : ''}</>)}
+          </span>
+        ))}
+      </h1>
+      <p class="hero-sub enter" style="--e:0">{s.hero.sub}</p>
+      <p class="lede hero-intro enter" style="--e:1">{s.hero.intro}</p>
+      <div class="hero-ctas enter" style="--e:2">
+        <Button href="#work" icon="down">{s.hero.ctaWork}</Button>
+        <Button href="#contact" variant="ghost">{s.hero.ctaStart}</Button>
+      </div>
+      {contact.availability && <p class="mono hero-avail"><span class="live-dot" aria-hidden="true"></span>{contact.availability}</p>}
+    </div>
+    <div class="hero-media">
+      <div class="portrait-frame" data-portrait data-map="/dots/hero-dots.png">
+        <Picture
+          src={heroPortrait}
+          alt={s.a11y.portraitAlt}
+          widths={[360, 540, 720, 960]}
+          sizes="(max-width: 860px) 64vw, 40vw"
+          formats={['avif', 'webp']}
+          fallbackFormat="jpg"
+          loading="eager"
+          fetchpriority="high"
+          class="portrait-img"
+        />
+        <script is:inline>
+          /* Spec 6.4: skip the preloader if the portrait is already decoded (cached repeat visit). */
+          (function () {
+            var i = document.currentScript.parentNode.querySelector('img');
+            if (!i || !i.complete || !i.naturalWidth) return;
+            var e = performance.getEntriesByName(i.currentSrc)[0];
+            if (e && e.transferSize === 0 && e.decodedBodySize > 0) document.documentElement.classList.remove('pre');
+          })();
+        </script>
+        <p class="hint mono" data-hint data-hint-touch={s.hero.hintTouch} aria-hidden="true"><span class="hint-dot"></span><span data-hint-text>{s.hero.hint}</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero { padding-top: calc(var(--header-h) + clamp(32px, 6vw, 80px)); padding-bottom: clamp(64px, 8vw, 120px); }
+  .hero-grid { align-items: end; row-gap: 48px; }
+  .hero-copy { grid-column: 1 / span 7; position: relative; z-index: 1; }
+  .hero-media { grid-column: 8 / span 5; }
+  .greet { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; color: var(--chalk-2); margin-bottom: clamp(20px, 3vw, 36px); height: 24px; line-height: 24px; overflow: hidden; }
+  .greet > span { height: 24px; line-height: 24px; white-space: nowrap; }
+  .greet-en { color: var(--chalk); }
+  .greet-sep { color: var(--dust); }
+  .greet-time { display: inline-flex; align-items: center; gap: 8px; color: var(--dust); margin-left: 6px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kumkum); box-shadow: 0 0 0 0 color-mix(in srgb, var(--kumkum) 50%, transparent); animation: live 2.4s ease-out infinite; }
+  @keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kumkum) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+
+  .hero-title { font-size: clamp(44px, 8.6vw, 128px); }
+  .hero-title .line { display: block; white-space: nowrap; }
+  .hero-title .w { display: inline-block; overflow: hidden; padding: 0.1em 0.02em 0.08em; margin: -0.1em -0.02em -0.08em; vertical-align: top; }
+  .hero-title .wi { display: inline-block; transition: transform 380ms var(--ease-spring), color 300ms var(--ease-out-soft); }
+  /* Headline enters line by line, masked from below (fill-mode backwards so H5 hover can take over after). */
+  .hero-title .wi { animation: rise 900ms var(--ease-out-soft) backwards; animation-delay: calc(var(--base, 120ms) + var(--li) * 110ms + var(--wi) * 30ms); }
+  .enter { animation: fade-up 800ms var(--ease-out-soft) backwards; animation-delay: calc(var(--base, 120ms) + 380ms + var(--e) * 90ms); }
+  :global(html.pre) .hero { --base: 1000ms; }
+  @keyframes rise { from { transform: translateY(110%); } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } }
+  /* H5 */
+  .hero-title :global(.wi.is-lift) { transform: translateY(-2px); color: var(--turmeric); }
+  .hero-title :global(.wi.is-lift-soft) { transform: translateY(-1px); color: color-mix(in srgb, var(--turmeric) 55%, var(--chalk)); }
+  .hero-sub { font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 3.6vw, 56px); line-height: 1; letter-spacing: -0.03em; word-spacing: 0.06em; color: var(--dust); margin-top: 14px; }
+  .hero-intro { margin-top: clamp(24px, 3vw, 40px); max-width: 52ch; }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hero-avail { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; color: var(--chalk-2); }
+
+  .portrait-frame {
+    position: relative; aspect-ratio: 3 / 4; border-radius: 24px; overflow: hidden; background: var(--ground-2); border: 1px solid var(--rule);
+    transition: background-color 900ms var(--ease-out-soft), border-color 900ms;
+  }
+  .portrait-frame :global(picture), .portrait-frame :global(img) { width: 100%; height: 100%; }
+  .portrait-frame :global(img) { object-fit: cover; transition: opacity 900ms var(--ease-out-soft) 200ms, filter 900ms; }
+  .portrait-frame :global(.dots-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; opacity: 0; transition: opacity 500ms var(--ease-out-soft); }
+  .portrait-frame:global(.dots-on) { background: color-mix(in srgb, var(--ground-2) 40%, transparent); }
+  .portrait-frame:global(.dots-on) :global(img) { opacity: 0; filter: blur(6px); }
+  .portrait-frame:global(.dots-on) :global(.dots-canvas) { opacity: 1; }
+  .hint {
+    position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px;
+    background: color-mix(in srgb, var(--ground) 82%, transparent); border: 1px solid var(--rule); color: var(--chalk-2); font-size: 12px;
+    opacity: 0; transform: translateY(8px); transition: opacity 400ms var(--ease-out-soft), transform 400ms var(--ease-out-soft); pointer-events: none;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .hint.is-on { opacity: 1; transform: none; }
+  .hint-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--turmeric); animation: hint-pulse 1.6s ease-in-out infinite; }
+  @keyframes hint-pulse { 50% { transform: scale(1.6); opacity: 0.5; } }
+  @media (prefers-reduced-motion: reduce) { .hero-title .wi, .enter { animation: fade-in 150ms linear backwards; } }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  @media (max-width: 860px) {
+    .hero-title { font-size: min(14vw, 104px); }
+    .greet { height: 48px; }
+    .greet-time { flex-basis: 100%; margin-left: 0; }
+    .hero-copy, .hero-media { grid-column: 1 / -1; }
+    .hero-media { order: -1; max-width: 400px; width: 64%; justify-self: end; }
+    .hero-grid { row-gap: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+</style>
+
+<script>
+  import { mountDotPortrait } from '../../scripts/islands/dotPortrait';
+  import { initHoverWords } from '../../lib/hoverWords';
+  import { finePointer } from '../../lib/motion';
+
+  initHoverWords();
+
+  /* Dot portrait: start after the still image has painted (it is the LCP element), on idle. */
+  const frame = document.querySelector<HTMLElement>('[data-portrait]');
+  if (frame) {
+    const img = frame.querySelector('img');
+    const go = () => {
+      const start = () => mountDotPortrait({
+        frame, mapUrl: frame.dataset.map!, intro: true,
+        onReady: (field) => {
+          const hint = frame.querySelector<HTMLElement>('[data-hint]');
+          if (!hint) return;
+          if (!finePointer()) hint.querySelector('[data-hint-text]')!.textContent = hint.dataset.hintTouch!;
+          const show = window.setTimeout(() => hint.classList.add('is-on'), 1300);
+          const hide = () => { clearTimeout(show); hint.classList.remove('is-on'); };
+          const t = window.setTimeout(hide, 5300);
+          field.canvas.addEventListener('pointerdown', () => { clearTimeout(t); hide(); }, { once: true });
+          field.canvas.addEventListener('pointermove', () => { window.setTimeout(hide, 900); }, { once: true });
+        },
+      });
+      const delay = document.documentElement.classList.contains('pre') ? 900 : 0;
+      setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(() => start(), { timeout: 600 }) : start()), delay);
+    };
+    if (img && !img.complete) img.addEventListener('load', go, { once: true }); else go();
+  }
+
+  /* Greeting by time in Perambalur (IST). */
+  const el = document.querySelector<HTMLElement>('[data-greeting]');
+  if (el) {
+    const g = JSON.parse(el.dataset.greetings!) as Record<string, string>;
+    const update = () => {
+      const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hour12: false }).formatToParts(new Date());
+      const h = Number(parts.find((p) => p.type === 'hour')!.value) % 24;
+      const m = parts.find((p) => p.type === 'minute')!.value;
+      const key = h < 12 ? 'morning' : h < 16 ? 'afternoon' : h < 20 ? 'evening' : 'night';
+      el.querySelector('[data-greet-en]')!.textContent = g[key]!;
+      const t = el.querySelector<HTMLTimeElement>('[data-greet-time]')!;
+      t.textContent = `${h}:${m}`;
+      t.dateTime = `${String(h).padStart(2, '0')}:${m}`;
+    };
+    update();
+    setInterval(update, 30_000);
+  }
+</script>

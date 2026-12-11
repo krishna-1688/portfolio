@@ -1,0 +1,100 @@
+---
+/** D Rams Dental: a 3D molar (Three.js, loaded only near view) with drag-to-turn and a cut-away slider. */
+import { useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useStrings(lang).play.dental;
+---
+<div class="pw dt" data-dt>
+  <div class="pw-head">
+    <p class="pw-title">D Rams · 3D</p>
+    <span class="pw-tag">{t.label}</span>
+  </div>
+  <div class="dt-stage" data-stage role="slider" tabindex="0" aria-label={t.canvas} aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0°">
+    <canvas class="dt-canvas" aria-hidden="true"></canvas>
+    <span class="dt-floor" aria-hidden="true"></span>
+    <p class="dt-loading" aria-hidden="true"><span></span>{t.loading}</p>
+  </div>
+  <div class="dt-controls">
+    <label class="dt-slider">
+      <span>{t.slider}</span>
+      <input type="range" min="0" max="100" value="0" step="1" data-cut />
+    </label>
+    <p class="dt-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M5 12l3-3M5 12l3 3M19 12l-3-3M19 12l-3 3" /></svg>{t.hint}</p>
+  </div>
+</div>
+
+<style>
+  .dt { background: radial-gradient(120% 90% at 50% 10%, #12514F 0%, var(--p-surface) 55%, var(--p-bg) 100%); }
+  .dt-stage {
+    position: relative; height: 240px; margin: -4px -6px 0; border-radius: 14px; cursor: grab; touch-action: pan-y;
+  }
+  .dt-stage.is-drag { cursor: grabbing; }
+  .dt-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 700ms ease; }
+  .dt.is-live .dt-canvas { opacity: 1; }
+  .dt-floor {
+    position: absolute; left: 50%; bottom: 10px; width: 46%; height: 18px; transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), transparent); filter: blur(2px);
+  }
+  .dt-loading {
+    position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 10px; margin: 0;
+    font: 500 11px/1 var(--font-mono); color: var(--p-muted); transition: opacity 300ms ease;
+  }
+  .dt-loading span { width: 26px; height: 26px; border-radius: 50%; border: 2px solid color-mix(in oklab, var(--p-ink) 20%, transparent); border-top-color: var(--p-accent); animation: dt-spin 0.9s linear infinite; }
+  .dt.is-live .dt-loading { opacity: 0; pointer-events: none; }
+  .dt-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 8px; flex-wrap: wrap; }
+  .dt-slider { flex: 1 1 200px; display: grid; gap: 8px; font: 500 12.5px/1 var(--font-body); color: var(--p-ink); }
+  .dt-slider input { width: 100%; height: 44px; accent-color: var(--p-accent); cursor: pointer; margin: -14px 0; background: transparent; }
+  .dt-hint { margin: 0; display: flex; align-items: center; gap: 6px; font: 500 11px/1 var(--font-mono); color: var(--p-muted); }
+  .dt-hint svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+  .dt-stage:focus-visible { outline: 2px solid var(--p-accent); outline-offset: -2px; }
+  @keyframes dt-spin { to { transform: rotate(1turn); } }
+</style>
+
+<script>
+  import { reducedMotion } from '../../lib/motion';
+
+  function hasWebGL() {
+    try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-dt]')) {
+    if (root.dataset.bound) continue;
+    root.dataset.bound = '1';
+    const frame = root.closest<HTMLElement>('[data-pf]');
+    const fallback = () => frame?.setAttribute('data-fallback', '');
+    // Reduced motion and no WebGL: the panel is the screenshot (section 8.4).
+    if (reducedMotion() || !hasWebGL()) { fallback(); continue; }
+
+    const stage = root.querySelector<HTMLElement>('[data-stage]')!;
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas')!;
+    const cut = root.querySelector<HTMLInputElement>('[data-cut]')!;
+    let started = false;
+
+    const io = new IntersectionObserver(async ([e]) => {
+      if (!e!.isIntersecting || started) return;
+      started = true; io.disconnect();
+      try {
+        const { mountTooth } = await import('./dentalScene');
+        const tooth = mountTooth(stage, canvas, {
+          onFirstFrame: () => root.classList.add('is-live'),
+          onTurn: (deg) => { stage.setAttribute('aria-valuenow', String(deg)); stage.setAttribute('aria-valuetext', `${deg}°`); },
+        });
+        const apply = () => tooth.setCut(Number(cut.value) / 100);
+        cut.addEventListener('input', apply);
+        apply();
+        stage.addEventListener('keydown', (ev) => {
+          const k: Record<string, [number, number]> = { ArrowLeft: [-0.26, 0], ArrowRight: [0.26, 0], ArrowUp: [0, -0.18], ArrowDown: [0, 0.18] };
+          const d = k[ev.key]; if (!d) return;
+          ev.preventDefault(); tooth.turn(d[0], d[1]);
+        });
+        addEventListener('pagehide', () => tooth.destroy(), { once: true });
+      } catch (err) {
+        console.warn('[dental] 3D unavailable, showing the screenshot', err);
+        fallback();
+      }
+    }, { rootMargin: '400px 0px' });
+    io.observe(root);
+  }
+</script>

@@ -1,0 +1,44 @@
+---
+import type { Lang } from '../../i18n';
+import { useStrings } from '../../i18n';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls } = Astro.props;
+const s = useStrings(lang);
+const rays = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * Math.PI * 2;
+  return { x: 12 + Math.cos(a) * 8.6, y: 12 + Math.sin(a) * 8.6 };
+});
+---
+<button
+  type="button"
+  class:list={['theme-toggle', cls]}
+  data-theme-toggle
+  data-label-dark={s.theme.toDark}
+  data-label-light={s.theme.toLight}
+  aria-label={s.theme.toLight}
+>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <mask id={`moon-mask-${cls ?? 'h'}`}>
+      <rect width="24" height="24" fill="#fff" />
+      <circle class="tt-bite" cx="17" cy="7" r="5" fill="#000" />
+    </mask>
+    <g class="tt-rays">{rays.map((r) => <circle cx={r.x} cy={r.y} r="1.2" fill="currentColor" />)}</g>
+    <circle class="tt-core" cx="12" cy="12" r="4.4" fill="currentColor" mask={`url(#moon-mask-${cls ?? 'h'})`} />
+  </svg>
+</button>
+<style>
+  .theme-toggle {
+    display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    color: var(--chalk); transition: background-color var(--t-hover) var(--ease-out-soft);
+  }
+  .theme-toggle:is(:hover, :focus-visible) { background: var(--ground-2); }
+  .tt-rays { transform-origin: 12px 12px; transition: transform 600ms var(--ease-spring), opacity 400ms; }
+  .tt-core { transform-origin: 12px 12px; transition: r 500ms var(--ease-spring); }
+  .tt-bite { transition: cx 500ms var(--ease-out-soft), cy 500ms var(--ease-out-soft); }
+  /* Dark theme shows the moon: rays rotate in and fade, the core grows and gets bitten. */
+  :global([data-theme='dark']) .tt-rays { transform: rotate(90deg) scale(0.4); opacity: 0; }
+  :global([data-theme='dark']) .tt-core { r: 7.5px; }
+  :global([data-theme='light']) .tt-bite { cx: 30px; cy: -6px; }
+  .theme-toggle:is(:hover, :focus-visible) .tt-rays { transform: rotate(45deg); }
+  :global([data-theme='dark']) .theme-toggle:is(:hover, :focus-visible) .tt-core { r: 8px; }
+</style>

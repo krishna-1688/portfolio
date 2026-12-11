@@ -1,0 +1,104 @@
+---
+import Monogram from './Monogram.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import Icon from './Icon.astro';
+import { localize, useStrings, type Lang } from '../../i18n';
+import { site, contact } from '../../config/site';
+import { waLink, mailLink } from '../../lib/wa';
+
+interface Props { lang: Lang; path?: string }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const home = localize('/', lang);
+const year = new Date().getFullYear();
+const nav = [
+  { label: s.nav.work, href: `${home}#work` },
+  { label: s.nav.services, href: `${home}#services` },
+  { label: s.nav.about, href: `${home}#about` },
+  { label: s.nav.contact, href: `${home}#contact` },
+];
+const social = [
+  { label: s.footer.github, href: site.github, icon: 'github' as const, external: true },
+  contact.whatsapp ? { label: s.footer.whatsapp, href: waLink(contact.whatsapp, ''), icon: 'whatsapp' as const, external: true } : null,
+  contact.email ? { label: s.footer.email, href: mailLink(contact.email, '', ''), icon: 'mail' as const, external: false } : null,
+].filter((x): x is NonNullable<typeof x> => !!x);
+---
+<footer class="site-footer" data-footer>
+  <div class="wrap">
+    <div class="f-grid">
+      <div class="f-col">
+        <p class="label">{s.footer.links}</p>
+        <ul>
+          {nav.map((n) => <li><a class="link" href={n.href}>{n.label}</a></li>)}
+        </ul>
+      </div>
+      <div class="f-col">
+        <p class="label">{s.footer.elsewhere}</p>
+        <ul>
+          {social.map((n) => (
+            <li>
+              <a class="link social" href={n.href} {...(n.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                <Icon name={n.icon} size={18} class="social-icon" />{n.label}{n.external && <span class="ext" aria-hidden="true">↗</span>}
+                {n.external && <span class="visually-hidden"> ({s.a11y.external})</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="f-col f-settings">
+        <p class="label">{s.footer.settings}</p>
+        <div class="f-row">
+          <ThemeToggle lang={lang} class="ft" />
+        </div>
+        <a href="#top" class="link mono f-top" data-back-to-top>
+          {s.footer.backToTop} <span class="ext" aria-hidden="true">↑</span>
+        </a>
+      </div>
+    </div>
+
+    <p class="f-name" aria-hidden="true" data-footer-name>
+      <svg viewBox="0 0 1000 220" preserveAspectRatio="xMidYMid meet">
+        <text x="50%" y="178" text-anchor="middle" pathLength="1">{site.shortName}</text>
+      </svg>
+    </p>
+
+    <div class="f-base">
+      <a href={home} class="brand-mini" aria-label={s.a11y.home}><Monogram size={22} /></a>
+      <p class="mono">© {year} {site.name}</p>
+      <p class="mono">{s.footer.made}</p>
+      <p class="mono f-credit">{s.footer.portraits} {s.footer.fonts}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer { position: relative; border-top: 1px solid var(--rule); padding-top: clamp(64px, 8vw, 96px); padding-bottom: 32px; overflow: hidden; }
+  .f-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .f-col ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 10px; }
+  .f-col .link { font-size: 17px; }
+  .social { gap: 10px; align-items: center; }
+  .social :global(.social-icon path) { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  /* H19: icon draws itself when hovered */
+  .social:is(:hover, :focus-visible) :global(.social-icon path) { animation: icon-draw 700ms var(--ease-out-soft); }
+  @keyframes icon-draw { from { stroke-dashoffset: 1; } }
+  .f-row { display: flex; align-items: center; gap: 4px; margin: 10px 0 14px -10px; }
+  .f-top { color: var(--chalk-2); }
+
+  .f-name { margin: clamp(48px, 8vw, 96px) 0 0; line-height: 0; }
+  .f-name svg { width: 100%; height: auto; overflow: visible; }
+  .f-name text {
+    font-family: var(--font-display); font-weight: 600; font-size: 236px; letter-spacing: -0.04em;
+    fill: transparent; stroke: var(--chalk); stroke-width: 1.2; paint-order: stroke;
+  }
+
+  .f-base { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--dust); }
+  .f-base .mono { color: var(--dust); }
+  .f-credit { margin-left: auto; max-width: 52ch; }
+  .brand-mini { color: var(--chalk); display: grid; place-items: center; min-width: 44px; min-height: 44px; margin-left: -11px; }
+
+  @media (max-width: 720px) {
+    .f-grid { grid-template-columns: 1fr 1fr; }
+    .f-settings { grid-column: 1 / -1; }
+    .f-credit { margin-left: 0; }
+  }
+</style>

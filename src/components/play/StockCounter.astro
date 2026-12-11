@@ -1,0 +1,180 @@
+---
+/** Stock Portal: three products with steppers; a WhatsApp-style bubble rebuilds the order live. */
+import Icon from '../ui/Icon.astro';
+import { fill, useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useStrings(lang).play.stock;
+const items = [
+  { id: 'p1', name: t.p1, q: 12, hue: 32 },
+  { id: 'p2', name: t.p2, q: 0, hue: 18 },
+  { id: 'p3', name: t.p3, q: 6, hue: 340 },
+];
+const count = items.filter((i) => i.q > 0).length;
+---
+<div class="pw sc" data-sc data-unit={t.unit}>
+  <div class="pw-head">
+    <p class="pw-title">{t.title}</p>
+    <span class="pw-tag">{t.label}</span>
+  </div>
+  <div class="sc-body">
+    <ul class="sc-list">
+      {items.map((it) => (
+        <li class="sc-row" data-id={it.id} data-name={it.name}>
+          <span class="sc-ico" style={`--h:${it.hue}`} aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="sc-name" id={`sc-${it.id}-${lang}`}>{it.name}</span>
+          <span class="sc-step">
+            <button type="button" class="sc-btn" data-d="-1" aria-label={fill(t.fewer, { item: it.name })}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg></button>
+            <output class="sc-qty" aria-labelledby={`sc-${it.id}-${lang}`}>{it.q}</output>
+            <button type="button" class="sc-btn" data-d="1" aria-label={fill(t.more, { item: it.name })}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg></button>
+          </span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="sc-chat" role="region" aria-label={t.bubbleLabel}>
+      <p class="sc-to"><span class="sc-av" aria-hidden="true">S</span>{t.to}</p>
+      <div class="sc-bubble">
+        <p class="sc-from">{t.from}</p>
+        <ul class="sc-lines" data-lines>
+          {items.filter((i) => i.q > 0).map((i) => (
+            <li data-id={i.id}>• {i.name} × <b>{i.q}</b> {t.unit}</li>
+          ))}
+        </ul>
+        <p class="sc-empty" hidden={count > 0}>{t.empty}</p>
+        <span class="sc-time">{t.now}<svg viewBox="0 0 18 10" aria-hidden="true"><path d="M1 5l3 3 6-6M7 8l1 0 6-6" /></svg></span>
+      </div>
+      <span class="sc-send" data-count-wrap aria-hidden="true"><Icon name="whatsapp" size={15} />{t.send}<b data-count>{count}</b></span>
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-sc-live></p>
+</div>
+
+<style>
+  .sc-body { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; align-items: start; }
+  .sc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .sc-row {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'ico name step';
+    gap: 10px; align-items: center; padding: 8px 8px 8px 10px; border-radius: 12px;
+    background: color-mix(in oklab, var(--p-ink) 5%, transparent);
+    border: 1px solid color-mix(in oklab, var(--p-ink) 9%, transparent);
+  }
+  .sc-ico {
+    grid-area: ico; width: 30px; height: 30px; border-radius: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 6px;
+    background: oklch(0.42 0.08 var(--h));
+  }
+  .sc-ico i { border-radius: 50%; background: oklch(0.86 0.07 var(--h)); }
+  .sc-name { grid-area: name; font: 500 13.5px/1.25 var(--font-body); }
+  .sc-step { grid-area: step; display: flex; align-items: center; gap: 2px; }
+  .sc-btn {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; cursor: pointer;
+    border: 1px solid color-mix(in oklab, var(--p-ink) 18%, transparent); background: transparent;
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+  .sc-btn[data-d='1'] { background: var(--p-accent); color: var(--p-onAccent); border-color: transparent; }
+  .sc-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+  .sc-btn:hover { transform: translateY(-1px); }
+  .sc-btn:active { transform: scale(0.94); }
+  .sc-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
+  .sc-qty { font: 600 17px/1 var(--font-mono); min-width: 2.6ch; text-align: center; font-variant-numeric: tabular-nums; }
+  .sc-qty.is-bump { animation: sc-bump 300ms var(--ease-out-soft); }
+
+  .sc-chat {
+    position: relative; border-radius: 14px; padding: 12px 10px 54px; min-height: 100%;
+    background: #0B1410;
+    background-image: radial-gradient(color-mix(in oklab, var(--p-ink) 7%, transparent) 1px, transparent 1.4px);
+    background-size: 10px 10px;
+  }
+  .sc-to { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font: 500 11.5px/1.2 var(--font-body); color: var(--p-muted); }
+  .sc-av { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #D9A441; color: #1A1206; font: 700 11px/1 var(--font-body); flex: none; }
+  .sc-bubble {
+    position: relative; margin-left: auto; max-width: 100%; padding: 9px 11px 20px; border-radius: 10px 2px 10px 10px;
+    background: #1E4D33; color: #EAF6EE; font: 400 13px/1.45 var(--font-body);
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.3);
+  }
+  .sc-bubble::after { content: ''; position: absolute; right: -7px; top: 0; border-left: 8px solid #1E4D33; border-bottom: 8px solid transparent; }
+  .sc-from { margin: 0 0 4px; font-weight: 600; }
+  .sc-lines { list-style: none; margin: 0; padding: 0; }
+  .sc-lines li { overflow: hidden; }
+  .sc-lines li.is-new { animation: sc-line 420ms var(--ease-out-soft); }
+  .sc-lines li.is-out { animation: sc-line-out 260ms ease forwards; }
+  .sc-lines b { font-weight: 600; display: inline-block; }
+  .sc-lines b.is-bump { animation: sc-bump 300ms var(--ease-out-soft); color: #9FF0BF; }
+  .sc-empty { margin: 0; color: #A9C9B6; font-size: 12.5px; }
+  .sc-time { position: absolute; right: 8px; bottom: 5px; display: flex; align-items: center; gap: 3px; font: 400 10px/1 var(--font-mono); color: #A9C9B6; }
+  .sc-time svg { width: 15px; height: 9px; fill: none; stroke: #6BD3F7; stroke-width: 1.4; }
+  .sc-send {
+    position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; border-radius: 99px; background: var(--p-accent); color: var(--p-onAccent); font: 600 12.5px/1 var(--font-body);
+    transition: opacity 200ms ease;
+  }
+  .sc-send b { min-width: 20px; height: 20px; border-radius: 99px; display: grid; place-items: center; background: var(--p-onAccent); color: var(--p-accent); font-size: 11px; }
+  .sc-send.is-empty { opacity: 0.45; }
+
+  @keyframes sc-bump { 40% { transform: translateY(-4px) scale(1.12); } }
+  @keyframes sc-line { from { opacity: 0; transform: translateX(-8px); max-height: 0; } to { max-height: 40px; } }
+  @keyframes sc-line-out { to { opacity: 0; max-height: 0; transform: translateX(8px); } }
+  @media (max-width: 520px) { .sc-body { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sc-qty.is-bump, .sc-lines li.is-new, .sc-lines b.is-bump { animation: none; }
+    .sc-lines li.is-out { animation-duration: 1ms; }
+    .sc-btn { transition: none; }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sc]')) {
+    if (root.dataset.bound) continue;
+    root.dataset.bound = '1';
+    const unit = root.dataset.unit || '';
+    const lines = root.querySelector<HTMLUListElement>('[data-lines]')!;
+    const empty = root.querySelector<HTMLElement>('.sc-empty')!;
+    const countEl = root.querySelector<HTMLElement>('[data-count]')!;
+    const send = root.querySelector<HTMLElement>('[data-count-wrap]')!;
+    const live = root.querySelector<HTMLElement>('[data-sc-live]')!;
+    const rows = [...root.querySelectorAll<HTMLElement>('.sc-row')];
+    const order = rows.map((r) => r.dataset.id!);
+    const bump = (el: Element) => { el.classList.remove('is-bump'); void (el as HTMLElement).offsetWidth; el.classList.add('is-bump'); };
+
+    const sync = (row: HTMLElement, q: number) => {
+      const id = row.dataset.id!, name = row.dataset.name!;
+      let li = lines.querySelector<HTMLLIElement>(`li[data-id="${id}"]:not(.is-out)`);
+      if (q > 0 && !li) {
+        li = document.createElement('li');
+        li.dataset.id = id;
+        li.append(`• ${name} × `, Object.assign(document.createElement('b'), { textContent: String(q) }), ` ${unit}`);
+        const after = order.slice(order.indexOf(id) + 1).map((x) => lines.querySelector(`li[data-id="${x}"]:not(.is-out)`)).find(Boolean);
+        lines.insertBefore(li, after ?? null);
+        li.classList.add('is-new');
+      } else if (q > 0 && li) {
+        const b = li.querySelector('b')!; b.textContent = String(q); bump(b);
+      } else if (q === 0 && li) {
+        li.classList.add('is-out');
+        li.addEventListener('animationend', () => li!.remove(), { once: true });
+      }
+      const n = rows.filter((r) => Number(r.querySelector('output')!.textContent) > 0).length;
+      countEl.textContent = String(n);
+      send.classList.toggle('is-empty', n === 0);
+      empty.hidden = n > 0;
+      live.textContent = q > 0 ? `${name} × ${q} ${unit}` : `${name}: 0`;
+    };
+
+    for (const row of rows) {
+      const out = row.querySelector('output')!;
+      const minus = row.querySelector<HTMLButtonElement>('[data-d="-1"]')!;
+      minus.disabled = Number(out.textContent) === 0;
+      row.querySelectorAll<HTMLButtonElement>('.sc-btn').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const q = Math.max(0, Math.min(99, Number(out.textContent) + Number(btn.dataset.d)));
+          if (String(q) === out.textContent) return;
+          out.textContent = String(q);
+          bump(out);
+          minus.disabled = q === 0;
+          if (q === 0) row.querySelector<HTMLButtonElement>('[data-d="1"]')!.focus();
+          sync(row, q);
+        }),
+      );
+    }
+  }
+</script>

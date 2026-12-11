@@ -1,0 +1,129 @@
+{
+  "order": 2,
+  "key": "stock",
+  "name": "Stock Portal",
+  "palette": "stock",
+  "kind": {
+    "en": "Web app · Retail"
+  },
+  "oneLine": {
+    "en": "Staff count stock on their phones, the owner sees what is running low, and each order goes to the supplier on WhatsApp in one tap."
+  },
+  "status": null,
+  "headline": {
+    "value": "190+",
+    "caption": {
+      "en": "automated database checks"
+    }
+  },
+  "stack": [
+    "React 19",
+    "Supabase (Postgres)",
+    "PWA",
+    "Tailwind CSS"
+  ],
+  "links": {
+    "live": "https://stock-portal-kappa.vercel.app/demo",
+    "code": "https://github.com/krishna-1688/Stock-portal"
+  },
+  "cover": "stock-portal/demo-desktop.png",
+  "coverAlt": {
+    "en": "Stock Portal demo page: pick a role, Staff, Admin or Super Admin, and step into a demo shop."
+  },
+  "phone": "stock-portal/admin-order.png",
+  "phoneAlt": {
+    "en": "Admin reorder screen on a phone, with the Send order on WhatsApp button."
+  },
+  "problem": {
+    "en": "In many shops, stock is counted on paper and orders go out as long typed messages. Things run out without anyone noticing, and nobody can say later what was ordered, or when."
+  },
+  "features": [
+    {
+      "title": {
+        "en": "Three roles, one system"
+      },
+      "body": {
+        "en": "Staff count stock, admins check it and order, the super admin runs the shop. Each sees only what they need."
+      },
+      "shot": "stock-portal/demo-desktop.png",
+      "focus": "50% 40%"
+    },
+    {
+      "title": {
+        "en": "Counting made for thumbs"
+      },
+      "body": {
+        "en": "Big + and − steppers, search and filters. Drafts are saved if you get interrupted."
+      },
+      "shot": "stock-portal/staff-stock-entry.png",
+      "focus": "50% 30%"
+    },
+    {
+      "title": {
+        "en": "One-tap WhatsApp orders"
+      },
+      "body": {
+        "en": "The order message writes itself, goes to the supplier, and is saved to the order history."
+      },
+      "shot": "stock-portal/super-whatsapp-orders.png",
+      "focus": "50% 20%"
+    },
+    {
+      "title": {
+        "en": "Many shops, kept apart"
+      },
+      "body": {
+        "en": "Several shops run on the same system, and each one sees only its own data. It installs on a phone like an app, and a guided tour walks you through the demo."
+      },
+      "shot": "stock-portal/phones-overview.png",
+      "focus": "50% 50%"
+    }
+  ],
+  "decision": {
+    "title": {
+      "en": "Every action goes through a checked function"
+    },
+    "body": {
+      "en": "The app never writes to the database directly. Every action goes through a database function that checks who you are and which shop you belong to, so one shop can never read another's data. 190+ automated checks keep it that way."
+    }
+  },
+  "outcome": {
+    "en": "A real multi-shop system with roles, history and an installable app, held together by 190+ automated checks rather than hope."
+  },
+  "honesty": {
+    "en": "Screenshots come from the public demo shop, Demo Mart, which uses sample products and resets every night."
+  },
+  "gallery": [
+    {
+      "shot": "stock-portal/demo-desktop.png",
+      "alt": {
+        "en": "Demo entry page with three roles."
+      }
+    },
+    {
+      "shot": "stock-portal/phones-overview.png",
+      "alt": {
+        "en": "Four phone screens: demo entry, stock entry, reorder and WhatsApp orders."
+      }
+    },
+    {
+      "shot": "stock-portal/staff-stock-entry.png",
+      "alt": {
+        "en": "Staff stock entry with steppers."
+      }
+    },
+    {
+      "shot": "stock-portal/admin-order.png",
+      "alt": {
+        "en": "Admin reorder with order quantities."
+      }
+    },
+    {
+      "shot": "stock-portal/super-whatsapp-orders.png",
+      "alt": {
+        "en": "History of WhatsApp orders, grouped by day."
+      }
+    }
+  ],
+  "play": "stock"
+}

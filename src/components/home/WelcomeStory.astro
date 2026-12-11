@@ -1,0 +1,125 @@
+---
+import WelcomeStage from './WelcomeStage.astro';
+import { useStrings, type Lang } from '../../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const s = useStrings(lang);
+const frames = [
+  { t: s.welcome.f1, sub: s.welcome.f1sub },
+  { t: s.welcome.f2, sub: s.welcome.f2sub },
+  { t: s.welcome.f3, sub: s.welcome.f3sub },
+];
+---
+<section class="welcome" aria-labelledby="welcome-title" data-welcome>
+  <h2 id="welcome-title" class="visually-hidden">{s.welcome.label}</h2>
+
+  <!-- Desktop + JS + motion: one sticky stage, three frames advance with scroll -->
+  <div class="ws-pinned" data-ws-pinned>
+    <div class="ws-sticky">
+      <div class="wrap ws-grid">
+        <div class="ws-copy">
+          <p class="label" data-line-loop>{s.welcome.label}</p>
+          <ol class="ws-steps">
+            {frames.map((f, i) => (
+              <li class:list={['ws-step', i === 0 && 'is-active']} data-ws-step={i}>
+                <span class="ws-dot" aria-hidden="true"></span>
+                <p class="ws-n mono">{String(i + 1).padStart(2, '0')} / 03</p>
+                <h3 class="ws-title">{f.t}</h3>
+                <p class="ws-sub">{f.sub}</p>
+              </li>
+            ))}
+          </ol>
+          <span class="ws-rail" aria-hidden="true"><span class="ws-rail-fill" data-ws-fill></span></span>
+        </div>
+        <div class="ws-visual">
+          <WelcomeStage lang={lang} state={0} live />
+          <p class="ws-caption mono">{s.welcome.caption}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phones, no JS, reduced motion: frames stack and simply fade in -->
+  <div class="ws-stacked wrap">
+    <p class="label">{s.welcome.label}</p>
+    {frames.map((f, i) => (
+      <article class="ws-frame" data-reveal>
+        <p class="ws-n mono">{String(i + 1).padStart(2, '0')} / 03</p>
+        <h3 class="ws-title">{f.t}</h3>
+        <p class="ws-sub">{f.sub}</p>
+        <WelcomeStage lang={lang} state={(i + 1) as 1 | 2 | 3} />
+      </article>
+    ))}
+    <p class="ws-caption mono">{s.welcome.caption}</p>
+  </div>
+</section>
+
+<style>
+  .welcome { position: relative; }
+  .ws-pinned { display: none; }
+  .ws-stacked { padding-block: clamp(64px, 10vw, 120px); }
+  :global(html.js) .welcome:not(.is-static) .ws-pinned { display: block; height: 330vh; }
+  :global(html.js) .welcome:not(.is-static) .ws-stacked { display: none; }
+  @media (max-width: 860px), (prefers-reduced-motion: reduce) {
+    :global(html.js) .welcome .ws-pinned { display: none !important; }
+    :global(html.js) .welcome .ws-stacked { display: block !important; }
+  }
+
+  .ws-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; overflow: hidden; }
+  .ws-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 80px); align-items: center; padding-top: var(--header-h); }
+  .ws-copy { position: relative; }
+  .ws-steps { list-style: none; margin: 28px 0 0; padding: 0 0 0 28px; display: grid; gap: clamp(18px, 2.4vw, 30px); }
+  .ws-step { position: relative; opacity: 0.32; transition: opacity 500ms var(--ease-out-soft); }
+  .ws-step.is-active { opacity: 1; }
+  .ws-dot { position: absolute; left: -28px; top: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--ground); border: 1.5px solid var(--dust); transition: background-color 400ms, border-color 400ms, transform 500ms var(--ease-spring); }
+  .ws-step.is-active .ws-dot, .ws-step.is-past .ws-dot { background: var(--turmeric); border-color: var(--turmeric); }
+  .ws-step.is-active .ws-dot { transform: scale(1.35); }
+  .ws-rail { position: absolute; left: 4px; top: 76px; bottom: 6px; width: 1px; background: var(--rule); }
+  .ws-rail-fill { position: absolute; inset: 0; background: var(--turmeric); transform-origin: top; transform: scaleY(var(--p, 0)); }
+  .ws-n { color: var(--dust); }
+  .ws-title {
+    font-family: var(--font-display); font-weight: 600; color: var(--chalk); letter-spacing: -0.03em; line-height: 1.02;
+    font-size: clamp(26px, 2.8vw, 44px); margin-top: 6px;
+  }
+  .ws-sub { margin-top: 8px; color: var(--chalk-2); max-width: 40ch; display: grid; grid-template-rows: 0fr; transition: grid-template-rows 500ms var(--ease-out-soft), opacity 400ms; opacity: 0; }
+  .ws-step.is-active .ws-sub { grid-template-rows: 1fr; opacity: 1; }
+  .ws-visual { position: relative; }
+  .ws-caption { margin-top: 20px; color: var(--dust); max-width: 56ch; }
+
+  .ws-frame { padding-block: 32px; border-bottom: 1px solid var(--rule); }
+  .ws-frame .ws-sub { opacity: 1; display: block; margin-bottom: 20px; }
+  .ws-stacked .ws-caption { margin-top: 24px; }
+</style>
+
+<script>
+  import { reducedMotion } from '../../lib/motion';
+
+  const root = document.querySelector<HTMLElement>('[data-welcome]');
+  const pinned = root?.querySelector<HTMLElement>('[data-ws-pinned]');
+  const stage = pinned?.querySelector<HTMLElement>('[data-ws-stage]');
+  const steps = [...(pinned?.querySelectorAll<HTMLElement>('[data-ws-step]') ?? [])];
+  const fill = pinned?.querySelector<HTMLElement>('[data-ws-fill]');
+
+  if (root && pinned && stage && !reducedMotion()) {
+    let state = 0, ticking = false;
+    const update = () => {
+      ticking = false;
+      if (pinned.offsetParent === null) return; // hidden on phones
+      const r = pinned.getBoundingClientRect();
+      const total = r.height - innerHeight;
+      const p = Math.min(1, Math.max(0, -r.top / total));
+      fill?.style.setProperty('--p', String(p));
+      const inView = r.top < innerHeight * 0.75 && r.bottom > 0;
+      const next = !inView && r.top > 0 ? 0 : p < 0.3 ? 1 : p < 0.64 ? 2 : 3;
+      if (next !== state) {
+        state = next;
+        stage.dataset.state = String(state);
+        const idx = Math.max(0, state - 1);
+        steps.forEach((s, i) => { s.classList.toggle('is-active', i === idx); s.classList.toggle('is-past', i < idx); });
+      }
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+  }
+</script>

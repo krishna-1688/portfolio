@@ -1,0 +1,8 @@
+---
+/** Splits text into masked words: used for line-by-line reveals and the H5 hover wave. */
+interface Props { text: string; muted?: string; startIndex?: number }
+const { text, muted, startIndex = 0 } = Astro.props;
+const words = text.split(' ');
+const mutedWords = muted ? muted.split(' ') : [];
+---
+{words.map((w, i) => <><span class="w"><span class="wi" style={`--wi:${startIndex + i}`}>{w}</span></span>{' '}</>)}{mutedWords.length > 0 && <span class="muted">{mutedWords.map((w, i) => <><span class="w"><span class="wi" style={`--wi:${startIndex + words.length + i}`}>{w}</span></span>{i < mutedWords.length - 1 ? ' ' : ''}</>)}</span>}

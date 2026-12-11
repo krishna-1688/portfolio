@@ -1,0 +1,17 @@
+---
+import SplitWords from './SplitWords.astro';
+interface Props { id: string; label: string; num?: string; title: string; muted?: string; class?: string; tag?: 'h2' | 'h3' }
+const { id, label, num, title, muted, class: cls, tag: Tag = 'h2' } = Astro.props;
+---
+<header class:list={['sh', cls]}>
+  <p class="label sh-label" data-reveal data-line-loop>{num && <span class="sh-num">{num}</span>}{label}</p>
+  <Tag id={id} class="h-section sh-title split" data-split data-hover-words aria-label={muted ? `${title} ${muted}` : title}>
+    <span aria-hidden="true"><SplitWords text={title} muted={muted} /></span>
+  </Tag>
+  <slot />
+</header>
+<style>
+  .sh-label { margin-bottom: clamp(16px, 2vw, 28px); }
+  .sh-num { color: var(--chalk-2); margin-right: 2px; }
+  .sh-title { max-width: 18ch; }
+</style>

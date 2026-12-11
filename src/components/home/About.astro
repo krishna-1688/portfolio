@@ -1,0 +1,126 @@
+---
+/** About (spec 7.9): portrait that turns to dots on hover, honest copy, facts. */
+import { Picture } from 'astro:assets';
+import SectionHead from './SectionHead.astro';
+import Icon from '../ui/Icon.astro';
+import { aboutPortrait } from '../../config/assets';
+import { site, contact } from '../../config/site';
+import { useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const a = s.about;
+const gh = site.github.replace(/^https?:\/\//, '');
+const facts = [
+  { k: a.based, v: a.basedV },
+  { k: a.study, v: a.studyV },
+  { k: a.langs, v: a.langsV },
+];
+---
+<section id="about" class="section about wrap" data-nav-section="about" aria-labelledby="about-title">
+  <div class="ab-grid">
+    <figure class="ab-fig" data-reveal>
+      <div class="ab-frame" data-ab-frame data-map="/dots/about-dots.png">
+        <Picture src={aboutPortrait} alt={a.portraitAlt} widths={[360, 540, 720, 900]} sizes="(max-width: 900px) 80vw, 36vw"
+          formats={['avif', 'webp']} fallbackFormat="jpg" loading="lazy" class="ab-img" />
+        <span class="ab-corner" aria-hidden="true"></span>
+      </div>
+      <figcaption class="ab-cap mono">
+        <button type="button" class="ab-toggle" data-ab-toggle aria-pressed="false" data-touch={a.hintTouch}>
+          <span class="ab-dot" aria-hidden="true"></span><span data-ab-hint>{a.hint}</span>
+        </button>
+        <span>{a.credit}</span>
+      </figcaption>
+    </figure>
+
+    <div class="ab-copy">
+      <SectionHead id="about-title" label={s.sections.aboutLabel} title={s.sections.aboutTitle} />
+      <p class="ab-body" data-reveal>{a.body}</p>
+      <dl class="ab-facts" data-reveal>
+        {facts.map((f) => (<div class="ab-fact"><dt class="mono">{f.k}</dt><dd>{f.v}</dd></div>))}
+        <div class="ab-fact">
+          <dt class="mono">{a.code}</dt>
+          <dd><a class="ab-link" href={site.github} target="_blank" rel="noopener noreferrer" data-cursor="open">
+            <Icon name="github" size={16} /><span>{gh}</span><Icon name="ext" size={14} />
+          </a></dd>
+        </div>
+        {contact.availability && (<div class="ab-fact ab-avail"><dt class="mono"><span class="ab-live" aria-hidden="true"></span>{a.status}</dt><dd>{contact.availability}</dd></div>)}
+      </dl>
+      {site.cvUrl && (
+        <p data-reveal><a class="btn btn-ghost btn-sm" href={site.cvUrl} download><span>{a.cv}</span></a></p>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .ab-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(36px, 6vw, 110px); align-items: center; }
+  .ab-fig { margin: 0; }
+  .ab-frame {
+    position: relative; aspect-ratio: 3 / 4; border-radius: 24px; overflow: hidden; background: var(--ground-2);
+    box-shadow: 0 0 0 1px var(--rule);
+    transition: background-color 500ms ease, border-radius 700ms var(--ease-out-soft);
+  }
+  .ab-frame :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 500ms var(--ease-out-soft), filter 600ms ease, transform 1.2s var(--ease-out-soft); }
+  .ab-frame:hover :global(img) { transform: scale(1.03); }
+  .ab-frame :global(.dots-canvas) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 500ms var(--ease-out-soft); touch-action: pan-y; }
+  .ab-frame:global(.dots-on) { background: color-mix(in srgb, var(--ground-2) 40%, transparent); border-radius: 48% 48% 24px 24px / 30% 30% 24px 24px; }
+  .ab-frame:global(.dots-on) :global(img) { opacity: 0; filter: blur(6px); }
+  .ab-frame:global(.dots-on) :global(.dots-canvas) { opacity: 1; }
+  .ab-corner { position: absolute; right: 16px; bottom: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--turmeric); box-shadow: 0 0 0 6px color-mix(in srgb, var(--turmeric) 25%, transparent); }
+  .ab-cap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; color: var(--dust); font-size: 12px; }
+  .ab-toggle { display: inline-flex; align-items: center; gap: 8px; color: var(--chalk-2); min-height: 32px; cursor: pointer; }
+  .ab-toggle:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 3px; border-radius: 4px; }
+  .ab-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid currentColor; transition: background-color 300ms ease; }
+  .ab-toggle[aria-pressed='true'] .ab-dot { background: var(--turmeric); border-color: var(--turmeric); }
+
+  .ab-body { font-size: clamp(18px, 1.55vw, 22px); line-height: 1.6; color: var(--chalk-2); margin: 28px 0 0; max-width: 60ch; text-wrap: pretty; }
+  .ab-facts { margin: 40px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; border-top: 1px solid var(--rule); }
+  .ab-fact { padding: 18px 0; border-bottom: 1px solid var(--rule); }
+  .ab-fact dt { color: var(--dust); font-size: 12px; display: flex; align-items: center; gap: 8px; }
+  .ab-fact dd { margin: 6px 0 0; font-size: 17px; color: var(--chalk); }
+  .ab-link { display: inline-flex; align-items: center; gap: 8px; color: var(--chalk); background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 400ms var(--ease-out-soft), color 200ms; }
+  .ab-link:hover { background-size: 100% 1px; color: var(--turmeric); }
+  .ab-live { width: 8px; height: 8px; border-radius: 50%; background: var(--turmeric); animation: ab-live 2s ease-in-out infinite; }
+  @keyframes ab-live { 50% { opacity: 0.35; } }
+
+  @media (max-width: 900px) {
+    .ab-grid { grid-template-columns: 1fr; }
+    .ab-fig { max-width: 440px; }
+  }
+  @media (max-width: 520px) { .ab-facts { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ab-toggle { display: none; }
+    .ab-frame :global(img), .ab-frame { transition: none; }
+    .ab-frame:hover :global(img) { transform: none; }
+    .ab-live { animation: none; }
+  }
+</style>
+
+<script>
+  import { reducedMotion, finePointer } from '../../lib/motion';
+  const frame = document.querySelector<HTMLElement>('[data-ab-frame]');
+  const toggle = document.querySelector<HTMLButtonElement>('[data-ab-toggle]');
+  if (frame && toggle && !reducedMotion()) {
+    let mounting: Promise<unknown> | null = null;
+    let ok = true;
+    const set = async (on: boolean) => {
+      toggle.setAttribute('aria-pressed', String(on));
+      if (on && !mounting) {
+        mounting = import('../../scripts/islands/dotPortrait').then(({ mountDotPortrait }) =>
+          mountDotPortrait({ frame, mapUrl: frame.dataset.map!, intro: false, onFallback: () => { ok = false; } })).then((f) => { if (!f) ok = false; });
+        await mounting;
+      }
+      if (ok) frame.classList.toggle('dots-on', toggle.getAttribute('aria-pressed') === 'true');
+    };
+    if (finePointer()) {
+      frame.addEventListener('pointerenter', () => void set(true));
+      frame.addEventListener('pointerleave', () => void set(false));
+    } else {
+      toggle.querySelector('[data-ab-hint]')!.textContent = toggle.dataset.touch!;
+      frame.addEventListener('click', () => void set(toggle.getAttribute('aria-pressed') !== 'true'));
+    }
+    toggle.addEventListener('click', () => void set(toggle.getAttribute('aria-pressed') !== 'true'));
+  }
+</script>

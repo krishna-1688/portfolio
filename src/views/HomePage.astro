@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import ProofStrip from '../components/home/ProofStrip.astro';
+import WelcomeStory from '../components/home/WelcomeStory.astro';
+import Principles from '../components/home/Principles.astro';
+import ScrollLine from '../components/home/ScrollLine.astro';
+import Work from '../components/home/Work.astro';
+import Services from '../components/home/Services.astro';
+import Sketch from '../components/home/Sketch.astro';
+import Process from '../components/home/Process.astro';
+import About from '../components/home/About.astro';
+import Contact from '../components/home/Contact.astro';
+import { useStrings, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+---
+<BaseLayout lang={lang} title={s.meta.homeTitle} description={s.meta.homeDescription} path="/">
+  <ScrollLine />
+  <Hero lang={lang} />
+  <ProofStrip lang={lang} />
+  <WelcomeStory lang={lang} />
+  <Work lang={lang} />
+  <Services lang={lang} />
+  <Sketch lang={lang} />
+  <Process lang={lang} />
+  <Principles lang={lang} />
+  <About lang={lang} />
+  <Contact lang={lang} />
+</BaseLayout>

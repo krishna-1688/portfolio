@@ -1,0 +1,275 @@
+---
+/** Sketch your site (spec 7.5): a live sample site for the visitor's own idea. Nothing is stored. */
+import SectionHead from './SectionHead.astro';
+import Icon from '../ui/Icon.astro';
+import { types, moods, typeKeys, moodKeys, renderDesktop, renderPhone, moodVars, type SketchState } from '../../content/sketch';
+import { contact } from '../../config/site';
+import { fill, useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = useStrings(lang);
+const t = s.sketch;
+const init: SketchState = { name: t.nameDefault, type: 'local', mood: 'warm', h: 0 };
+const route = contact.whatsapp ? 'whatsapp' : contact.email ? 'email' : null;
+---
+<section id="sketch" class="section sketch wrap" aria-labelledby="sketch-title">
+  <SectionHead id="sketch-title" label={t.label} title={t.title} muted={t.titleMuted} />
+  <div class="sk-grid">
+    <form class="sk-form" data-sketch-form data-wa={contact.whatsapp ?? ''} data-email={contact.email ?? ''} data-default={t.nameDefault}
+      data-strings={JSON.stringify({ message: t.message, subject: t.subject, copied: t.copied, openedWa: t.openedWa, openedEmail: t.openedEmail, previewLabel: t.previewLabel })}
+      onsubmit="return false" data-reveal>
+      <p class="sk-intro">{t.intro}</p>
+
+      <label class="sk-field">
+        <span class="sk-legend mono">{t.name}</span>
+        <input type="text" name="name" maxlength="32" autocomplete="organization" placeholder={t.namePlaceholder} data-cursor="text" />
+      </label>
+
+      <fieldset class="sk-field">
+        <legend class="sk-legend mono">{t.type}</legend>
+        <div class="sk-pills">
+          {typeKeys.map((k) => (
+            <label class="pill sk-pill"><input type="radio" name="type" value={k} checked={k === init.type} /><span class="sk-pop" aria-hidden="true"></span>{types[k].label}</label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="sk-field">
+        <legend class="sk-legend mono">{t.mood}</legend>
+        <div class="sk-pills">
+          {moodKeys.map((k) => (
+            <label class="pill sk-pill">
+              <input type="radio" name="mood" value={k} checked={k === init.mood} />
+              <span class="sk-sw" style={`background:${moods[k].bg};box-shadow:inset 0 0 0 4px ${moods[k].accent}`} aria-hidden="true"></span>{moods[k].label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="sk-actions">
+        <button type="button" class="btn btn-ghost btn-sm sk-shuffle" data-shuffle>
+          <svg class="btn-border" aria-hidden="true"><rect x="0.5" y="0.5" width="100%" height="100%" rx="21" /><rect x="0.5" y="0.5" width="100%" height="100%" rx="21" pathLength="1" /></svg>
+          <span class="sk-shuffle-ico" aria-hidden="true"><Icon name="shuffle" size={16} /></span><span>{t.shuffle}</span>
+        </button>
+        {route ? (
+          <a class="btn btn-primary btn-sm" href="#" data-sketch-send data-route={route} data-magnetic="8" target="_blank" rel="noopener noreferrer" data-cursor="send">
+            <span class="roll"><span>{t.send}</span><span aria-hidden="true">{t.send}</span></span>
+            <span class="btn-chip" aria-hidden="true"><Icon name="arrow" size={16} /><Icon name="arrow" size={16} /></span>
+          </a>
+        ) : (
+          <button type="button" class="btn btn-primary btn-sm" data-sketch-copy data-magnetic="8">
+            <span class="roll"><span>{t.copy}</span><span aria-hidden="true">{t.copy}</span></span>
+            <span class="btn-chip" aria-hidden="true"><Icon name="copy" size={16} /><Icon name="copy" size={16} /></span>
+          </button>
+        )}
+      </div>
+      <p class="sk-status mono" role="status" data-sketch-status></p>
+      <p class="sk-note mono">{t.note}</p>
+    </form>
+
+    <div class="sk-stage" data-sketch-stage role="img" aria-label={fill(t.previewLabel, { name: init.name })} data-reveal>
+      <div class="sk-desk" data-tilt>
+        <div class="sk-bar" aria-hidden="true"><i></i><i></i><i></i><span data-sketch-host>yourname.in</span></div>
+        <div class="sk-site" data-sketch-desk style={moodVars(init.mood)} set:html={renderDesktop(init)} />
+      </div>
+      <div class="sk-phone" data-tilt>
+        <div class="sk-site" data-sketch-phone style={moodVars(init.mood)} set:html={renderPhone(init)} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sk-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 88px); margin-top: clamp(36px, 5vw, 64px); align-items: start; }
+  .sk-form { display: grid; gap: 26px; }
+  .sk-intro { color: var(--chalk-2); font-size: 17px; line-height: 1.6; max-width: 40ch; }
+  .sk-field { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+  .sk-legend { color: var(--dust); font-size: 12.5px; padding: 0; }
+  .sk-field input[type='text'] {
+    height: 56px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--rule); background: var(--ground-2); color: var(--chalk);
+    font: 500 18px/1 var(--font-body); transition: border-color 200ms ease;
+  }
+  .sk-field input[type='text']::placeholder { color: var(--dust); }
+  .sk-field input[type='text']:hover { border-color: var(--dust); }
+  .sk-field input[type='text']:focus-visible { outline: 2px solid var(--turmeric); outline-offset: 2px; border-color: transparent; }
+  .sk-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sk-pill { position: relative; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+  .sk-pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .sk-pill:has(input:focus-visible) { outline: 2px solid var(--turmeric); outline-offset: 2px; }
+  .sk-pill:has(input:checked) { color: var(--ground); border-color: var(--chalk); }
+  .sk-pill:has(input:checked)::before { transform: scaleX(1); background: var(--chalk); }
+  .sk-pop { width: 0; height: 6px; border-radius: 50%; background: var(--turmeric); transition: width 300ms var(--ease-spring), margin 300ms var(--ease-spring); margin-right: -8px; }
+  .sk-pill:has(input:checked) .sk-pop { width: 6px; margin-right: 0; animation: sk-pop 400ms var(--ease-spring); }
+  .sk-sw { width: 16px; height: 16px; border-radius: 50%; position: relative; z-index: 1; }
+  .sk-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .sk-shuffle { display: inline-flex; align-items: center; gap: 8px; }
+  .sk-shuffle-ico { display: grid; transition: transform 500ms var(--ease-spring); }
+  .sk-shuffle:is(:hover, :focus-visible) .sk-shuffle-ico, .sk-shuffle.is-spin .sk-shuffle-ico { transform: rotate(180deg); }
+  .sk-status { min-height: 1.4em; color: var(--turmeric); font-size: 13px; margin-top: -10px; }
+  .sk-note { color: var(--dust); font-size: 12px; }
+
+  /* preview stage */
+  .sk-stage { position: relative; padding: 0 9% 12% 0; perspective: 1400px; }
+  .sk-desk, .sk-phone { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 600ms var(--ease-out-soft); }
+  .sk-desk { border-radius: 14px; overflow: hidden; border: 1px solid var(--rule); background: var(--ground-2); box-shadow: 0 50px 100px -40px rgb(0 0 0 / 0.7); }
+  .sk-bar { height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--rule); }
+  .sk-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--rule); }
+  .sk-bar span { margin-left: 10px; font: 500 11px/1 var(--font-mono); color: var(--dust); padding: 4px 10px; border-radius: 99px; background: var(--ground); }
+  .sk-desk .sk-site { aspect-ratio: 16 / 10.8; }
+  .sk-phone {
+    position: absolute; right: 0; bottom: 0; width: 30%; aspect-ratio: 9 / 18.5; padding: 6px; border-radius: 28px;
+    background: #0B0A09; box-shadow: 0 0 0 1px var(--rule), 0 40px 80px -30px rgb(0 0 0 / 0.8);
+  }
+  .sk-phone .sk-site { height: 100%; border-radius: 22px; overflow: hidden; }
+
+  /* the sketched site, sized in container units so it scales with its frame */
+  .sk-site {
+    container-type: inline-size; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--s-bg); color: var(--s-ink); font-family: var(--font-body);
+    transition: background-color 500ms ease, color 500ms ease;
+  }
+  .sk-site :global(*) { transition: background-color 500ms ease, color 500ms ease, border-radius 500ms ease, box-shadow 500ms ease; }
+  .sk-site :global(p) { margin: 0; }
+  .sk-site :global(.sk-nav) { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 2.6cqw 4cqw; font-size: 1.6cqw; border-bottom: 1px solid var(--s-line); }
+  .sk-site :global(.sk-logo) { display: flex; align-items: center; gap: 0.9cqw; font-family: var(--s-display); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+  .sk-site :global(.sk-logo i) { flex: none; width: 2cqw; height: 2cqw; border-radius: min(var(--s-r), 50%); background: var(--s-accent); }
+  .sk-site :global(.sk-links) { display: flex; gap: 2.4cqw; color: var(--s-muted); white-space: nowrap; }
+  .sk-site :global(.sk-hero) { padding: 4.4cqw 4cqw 3cqw; }
+  .sk-site :global(.sk-h) {
+    font-family: var(--s-display); font-weight: var(--s-dw); text-transform: var(--s-case); letter-spacing: var(--s-track);
+    font-size: 5.4cqw; line-height: 1.04; max-width: 15ch; text-wrap: balance;
+  }
+  .sk-site :global(.sk-sub) { color: var(--s-muted); font-size: 1.85cqw; line-height: 1.45; max-width: 46ch; margin: 1.8cqw 0 2.6cqw; }
+  .sk-site :global(.sk-ctas) { display: flex; gap: 1.2cqw; flex-wrap: wrap; }
+  .sk-site :global(.sk-btn) {
+    display: inline-flex; align-items: center; gap: 0.7cqw; padding: 1.1cqw 2.2cqw; border-radius: var(--s-r);
+    background: var(--s-accent); color: var(--s-on); font-weight: 600; font-size: 1.55cqw; white-space: nowrap;
+  }
+  .sk-site :global(.sk-btn-sm) { padding: 0.8cqw 1.6cqw; font-size: 1.4cqw; }
+  .sk-site :global(.sk-ghost) { background: transparent; color: var(--s-ink); box-shadow: inset 0 0 0 1px var(--s-line); }
+  .sk-site :global(.sk-wa) { width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: #25D366; }
+  .sk-site :global(.sk-cards) { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; padding: 0 4cqw 4cqw; margin-top: auto; }
+  .sk-site :global(.sk-card) { display: grid; gap: 0.9cqw; padding: 1.3cqw; border-radius: var(--s-r); background: var(--s-surface); border: 1px solid var(--s-line); font-size: 1.5cqw; }
+  .sk-site :global(.sk-img) {
+    aspect-ratio: 16 / 8; border-radius: calc(var(--s-r) * 0.6);
+    background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--s-accent) 22%, transparent) 0 5px, transparent 5px 11px), color-mix(in oklab, var(--s-accent) 8%, var(--s-surface));
+  }
+  .sk-site :global(.sk-card i) { height: 0.75cqw; border-radius: 99px; background: var(--s-line); }
+  .sk-site :global(.sk-card i:last-child) { width: 60%; }
+  /* phone sizes (container is ~5× narrower) */
+  .sk-phone .sk-site :global(.sk-nav) { font-size: 6cqw; padding: 5cqw 6cqw; }
+  .sk-phone .sk-site :global(.sk-logo) { max-width: 70%; gap: 2.5cqw; }
+  .sk-phone .sk-site :global(.sk-logo i) { width: 6cqw; height: 6cqw; }
+  .sk-phone .sk-site :global(.sk-menu) { display: grid; gap: 1.6cqw; }
+  .sk-phone .sk-site :global(.sk-menu i) { width: 7cqw; height: 1.4cqw; border-radius: 9px; background: var(--s-ink); }
+  .sk-phone .sk-site :global(.sk-hero) { padding: 9cqw 6cqw 6cqw; }
+  .sk-phone .sk-site :global(.sk-h) { font-size: 12cqw; }
+  .sk-phone .sk-site :global(.sk-sub) { font-size: 5.2cqw; margin: 4cqw 0 6cqw; }
+  .sk-phone .sk-site :global(.sk-ctas) { flex-direction: column; gap: 3cqw; }
+  .sk-phone .sk-site :global(.sk-btn) { font-size: 5cqw; padding: 3.4cqw 5cqw; justify-content: center; }
+  .sk-phone .sk-site :global(.sk-wa) { width: 4cqw; height: 4cqw; }
+  .sk-phone .sk-site :global(.sk-card) { margin: auto 6cqw 6cqw; padding: 4cqw; gap: 2.4cqw; font-size: 5cqw; }
+  .sk-phone .sk-site :global(.sk-card i) { height: 2.2cqw; }
+
+  .sk-site.is-swap :global(.sk-h), .sk-site.is-swap :global(.sk-sub), .sk-site.is-swap :global(.sk-card) { animation: sk-in 520ms var(--ease-out-soft) backwards; }
+  .sk-site.is-swap :global(.sk-sub) { animation-delay: 60ms; }
+  .sk-site.is-swap :global(.sk-card) { animation-delay: calc(100ms + var(--d, 0) * 60ms); }
+  @keyframes sk-in { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes sk-pop { 0% { transform: scale(0); } 60% { transform: scale(1.6); } }
+
+  @media (max-width: 960px) {
+    .sk-grid { grid-template-columns: 1fr; }
+    .sk-stage { order: -1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sk-desk, .sk-phone { transform: none !important; transition: none; }
+    .sk-site.is-swap :global(*) { animation: none !important; }
+    .sk-shuffle-ico, .sk-pop { transition: none; }
+  }
+</style>
+
+<script>
+  import { types, moods, renderDesktop, renderPhone, moodVars, cleanName, type SketchState, type SiteType, type Mood } from '../../content/sketch';
+  import { waLink, mailLink } from '../../lib/wa';
+  import { canHoverFx } from '../../lib/motion';
+
+  const form = document.querySelector<HTMLFormElement>('[data-sketch-form]');
+  if (form) {
+    const S = JSON.parse(form.dataset.strings || '{}') as Record<string, string>;
+    const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
+    const stage = document.querySelector<HTMLElement>('[data-sketch-stage]')!;
+    const desk = stage.querySelector<HTMLElement>('[data-sketch-desk]')!;
+    const phone = stage.querySelector<HTMLElement>('[data-sketch-phone]')!;
+    const host = stage.querySelector<HTMLElement>('[data-sketch-host]')!;
+    const status = form.querySelector<HTMLElement>('[data-sketch-status]')!;
+    const send = form.querySelector<HTMLAnchorElement>('[data-sketch-send]');
+    const copy = form.querySelector<HTMLButtonElement>('[data-sketch-copy]');
+    let h = 0;
+
+    const state = (): SketchState => {
+      const fd = new FormData(form);
+      return { name: cleanName(String(fd.get('name') || ''), form.dataset.default || ''), type: fd.get('type') as SiteType, mood: fd.get('mood') as Mood, h };
+    };
+    const message = (st: SketchState) => fill(S.message!, { name: st.name, type: types[st.type].label, mood: moods[st.mood].label });
+
+    let last = '';
+    const render = (animate: boolean) => {
+      const st = state();
+      const key = JSON.stringify(st);
+      if (key === last) return;
+      const moodOnly = last && JSON.parse(last).mood !== st.mood && JSON.parse(last).type === st.type && JSON.parse(last).h === st.h && JSON.parse(last).name === st.name;
+      last = key;
+      for (const [el, html] of [[desk, renderDesktop(st)], [phone, renderPhone(st)]] as const) {
+        el.setAttribute('style', moodVars(st.mood));
+        if (!moodOnly) {
+          el.innerHTML = html;
+          if (animate) { el.classList.remove('is-swap'); void el.offsetWidth; el.classList.add('is-swap'); }
+        }
+      }
+      const slug = st.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 20) || 'yourname';
+      host.textContent = `${slug}.in`;
+      stage.setAttribute('aria-label', fill(S.previewLabel!, { name: st.name }));
+      if (send) {
+        const text = message(st);
+        send.href = send.dataset.route === 'whatsapp'
+          ? waLink(form.dataset.wa!, text)
+          : mailLink(form.dataset.email!, fill(S.subject!, { name: st.name }), text);
+      }
+    };
+
+    let typing = 0;
+    form.addEventListener('input', (e) => {
+      const isText = (e.target as HTMLElement).matches('input[type="text"]');
+      if ((e.target as HTMLInputElement).name === 'type') h = 0;
+      clearTimeout(typing);
+      typing = window.setTimeout(() => render(!isText), isText ? 120 : 0);
+    });
+    form.querySelector('[data-shuffle]')!.addEventListener('click', (e) => {
+      h = (h + 1) % 3;
+      const b = e.currentTarget as HTMLElement;
+      b.classList.add('is-spin'); setTimeout(() => b.classList.remove('is-spin'), 500);
+      render(true);
+    });
+    send?.addEventListener('click', () => { status.textContent = send.dataset.route === 'whatsapp' ? S.openedWa! : S.openedEmail!; });
+    copy?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(message(state())); status.textContent = S.copied!; } catch { status.textContent = message(state()); }
+    });
+    render(false);
+
+    // H20: frames tilt toward the pointer (max 4°)
+    if (canHoverFx()) {
+      const frames = [...stage.querySelectorAll<HTMLElement>('[data-tilt]')];
+      stage.addEventListener('pointermove', (e) => {
+        const r = stage.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+        frames.forEach((f, i) => {
+          const k = i ? 1 : 0.7;
+          f.style.setProperty('--ry', `${(nx * 8 * k).toFixed(2)}deg`);
+          f.style.setProperty('--rx', `${(-ny * 8 * k).toFixed(2)}deg`);
+        });
+      });
+      stage.addEventListener('pointerleave', () => frames.forEach((f) => { f.style.setProperty('--rx', '0deg'); f.style.setProperty('--ry', '0deg'); }));
+    }
+  }
+</script>

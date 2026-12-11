@@ -1,0 +1,104 @@
+---
+/** Case-study hero: the morph target of the home card (title + screenshot share view-transition names). */
+import { Picture } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { localize, useStrings, type Lang } from '../../i18n';
+import type { Project } from '../../lib/projects';
+
+interface Props { project: Project; lang: Lang; total: number }
+const { project: p, lang, total } = Astro.props;
+const s = useStrings(lang);
+const host = p.live ? new URL(p.live).host : p.name;
+---
+<header class="ch wrap">
+  <a class="ch-back link mono" href={`${localize('/', lang)}#work`} data-cursor-link>
+    <span class="ch-back-ico" aria-hidden="true"><Icon name="arrow" size={14} /></span>{s.case.back}
+  </a>
+  <div class="ch-top">
+    <p class="ch-meta mono" data-reveal>
+      <span class="ch-n">{p.n} / {String(total).padStart(2, '0')}</span>
+      <span>{p.kind}</span>
+      {p.year && <span>{p.year}</span>}
+    </p>
+    <h1 class="ch-title" data-case-title style="view-transition-name: case-title">{p.name}</h1>
+    <div class="ch-grid">
+      <p class="ch-line" data-reveal>{p.oneLine}</p>
+      <div class="ch-side" data-reveal>
+        <p class="ch-fact"><span class="ch-fact-n">{p.headline.value}</span><span class="ch-fact-c">{p.headline.caption}</span></p>
+        {p.status && <p class="ch-status mono"><span aria-hidden="true"></span>{p.status}</p>}
+        {(p.live || p.code) && (
+          <div class="ch-btns">
+            {p.live && <Button href={p.live} icon="ext" external cursor="view">{s.work.liveDemo}</Button>}
+            {p.code && <Button href={p.code} variant="ghost" icon="ext" external>{s.work.code}</Button>}
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+
+  <div class="ch-stage">
+    <div class="ch-browser" data-case-shot style="view-transition-name: case-shot">
+      <div class="ch-bar" aria-hidden="true"><i></i><i></i><i></i><span>{host}</span></div>
+      <Picture
+        src={p.cover}
+        alt={p.coverAlt}
+        widths={[640, 1000, 1400, 1920]}
+        sizes="(max-width: 900px) 94vw, 82vw"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    {p.phone && (
+      <div class="ch-phone" data-reveal>
+        <Picture src={p.phone} alt={p.phoneAlt} widths={[260, 400, 560]} sizes="(max-width: 900px) 34vw, 15vw" formats={['avif', 'webp']} loading="lazy" />
+      </div>
+    )}
+  </div>
+</header>
+
+<style>
+  .ch { padding-top: clamp(110px, 14vw, 170px); }
+  .ch-back { display: inline-flex; align-items: center; gap: 10px; color: var(--dust); font-size: 13px; }
+  .ch-back-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--rule); transform: rotate(180deg); transition: transform 400ms var(--ease-out-soft); }
+  .ch-back:hover .ch-back-ico { transform: rotate(180deg) translateX(3px); }
+  .ch-top { margin-top: clamp(28px, 4vw, 56px); }
+  .ch-meta { display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--dust); font-size: 13px; margin: 0 0 18px; }
+  .ch-n { color: var(--turmeric); }
+  .ch-title {
+    font: 600 clamp(52px, 10.4vw, 168px)/0.9 var(--font-display); letter-spacing: -0.045em; word-spacing: 0.06em;
+    margin: 0; max-width: 12ch; text-wrap: balance;
+  }
+  .ch-grid { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(28px, 5vw, 80px); margin-top: clamp(28px, 4vw, 52px); align-items: end; }
+  .ch-line { font-size: clamp(19px, 1.9vw, 27px); line-height: 1.45; color: var(--chalk-2); margin: 0; max-width: 34ch; text-wrap: pretty; }
+  .ch-side { display: grid; gap: 18px; justify-items: start; }
+  .ch-fact { display: flex; align-items: baseline; gap: 14px; margin: 0; }
+  .ch-fact-n { font: 600 clamp(56px, 6vw, 92px)/0.9 var(--font-display); letter-spacing: -0.03em; color: var(--turmeric); }
+  .ch-fact-c { color: var(--dust); font: 400 13px/1.4 var(--font-mono); max-width: 20ch; }
+  .ch-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; color: var(--chalk-2); }
+  .ch-status span { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--turmeric); }
+  .ch-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .ch-stage { position: relative; margin-top: clamp(48px, 7vw, 96px); padding-right: clamp(0px, 8vw, 140px); }
+  .ch-browser {
+    position: relative; border-radius: 18px; overflow: hidden; border: 1px solid var(--rule); background: var(--ground-2);
+    box-shadow: 0 60px 120px -50px rgb(0 0 0 / 0.75);
+  }
+  .ch-bar { height: 38px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid var(--rule); background: var(--ground-2); }
+  .ch-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); }
+  .ch-bar span { margin-left: 14px; font: 500 12px/1 var(--font-mono); color: var(--dust); padding: 6px 12px; border-radius: 99px; background: var(--ground); }
+  .ch-browser :global(img) { display: block; width: 100%; height: auto; }
+  .ch-phone {
+    position: absolute; right: 0; bottom: -40px; width: clamp(120px, 17vw, 260px); aspect-ratio: 780 / 1688;
+    border-radius: clamp(22px, 2.6vw, 40px); padding: clamp(5px, 0.6vw, 9px); background: #0B0A09;
+    box-shadow: 0 0 0 1px var(--rule), 0 50px 90px -30px rgb(0 0 0 / 0.8);
+  }
+  .ch-phone :global(picture), .ch-phone :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: clamp(17px, 2vw, 31px); }
+  @media (max-width: 900px) {
+    .ch-grid { grid-template-columns: 1fr; }
+    .ch-stage { padding-right: 18vw; }
+    .ch-bar { height: 28px; }
+  }
+</style>

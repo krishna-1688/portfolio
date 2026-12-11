@@ -1,0 +1,110 @@
+---
+/**
+ * Shared shell for a playable panel: a real screenshot in a CSS browser frame (back),
+ * and the playable widget (front). Without JS only the screenshot shows.
+ */
+import { Picture } from 'astro:assets';
+import { paletteVars } from '../../config/tokens';
+import type { Project } from '../../lib/projects';
+
+interface Props { project: Project; size?: 'card' | 'case'; vtName?: string }
+const { project: p, size = 'card', vtName } = Astro.props;
+const host = p.live ? new URL(p.live).host : p.name;
+---
+<div class:list={['pf', `pf-${size}`, `pf-${p.palette}`]} data-pf style={paletteVars(p.palette)}>
+  <div class="pf-shot" style={vtName ? `view-transition-name:${vtName}` : undefined}>
+    <div class="pf-bar" aria-hidden="true"><i></i><i></i><i></i><span>{host}</span></div>
+    <div class="pf-img">
+      <Picture
+        src={p.cover}
+        alt={p.coverAlt}
+        widths={[480, 800, 1200, 1600]}
+        sizes={size === 'case' ? '(max-width: 900px) 92vw, 70vw' : '(max-width: 900px) 92vw, 46vw'}
+        formats={['avif', 'webp']}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <span class="pf-light" aria-hidden="true"></span>
+  </div>
+  <div class="pf-widget" data-play-ui data-cursor="play">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .pf { position: relative; width: 100%; height: 100%; min-height: 500px; isolation: isolate; }
+  .pf-shot {
+    position: absolute; top: 0; right: 0; width: 88%; aspect-ratio: 16 / 10.6;
+    border-radius: 14px; overflow: hidden; border: 1px solid var(--rule);
+    background: var(--p-bg); box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.7);
+    transform: translateZ(0);
+  }
+  .pf-bar {
+    height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 12px;
+    background: color-mix(in oklab, var(--p-surface) 92%, var(--p-ink) 8%);
+    border-bottom: 1px solid color-mix(in oklab, var(--p-ink) 12%, transparent);
+  }
+  .pf-bar i { width: 8px; height: 8px; border-radius: 50%; background: color-mix(in oklab, var(--p-ink) 22%, transparent); }
+  .pf-bar span {
+    margin-left: 10px; font: 500 11px/1 var(--font-mono); color: var(--p-muted);
+    padding: 5px 10px; border-radius: 99px; background: color-mix(in oklab, var(--p-ink) 7%, transparent);
+  }
+  .pf-img { position: absolute; inset: 30px 0 0 0; overflow: hidden; }
+  .pf-img :global(img) {
+    width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
+    transition: transform 1200ms var(--ease-out-soft);
+  }
+  .pf-light {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 400ms ease;
+    background: radial-gradient(420px circle at var(--lx, 50%) var(--ly, 50%), rgb(255 255 255 / 0.16), transparent 60%);
+    mix-blend-mode: soft-light;
+  }
+  :global(.is-hover) > .pf-shot .pf-light, .pf:hover .pf-light { opacity: 1; }
+  .pf:hover .pf-img :global(img), :global(.is-hover) .pf-img :global(img) { transform: scale(1.04); }
+
+  .pf-widget { display: none; }
+  :global(html.js) .pf-widget {
+    display: block; position: absolute; left: 0; bottom: 0; z-index: 2;
+    width: min(74%, 520px);
+  }
+  :global(html.js) .pf[data-fallback] .pf-widget { display: none; }
+  :global(html.js) .pf[data-fallback] .pf-shot { width: 100%; }
+
+  :global(html.js) .pf-stock .pf-widget { width: min(84%, 580px); }
+  .pf-case { min-height: 520px; aspect-ratio: 16 / 9.4; height: auto; }
+  :global(html.js) .pf-case .pf-widget { width: min(62%, 600px); }
+
+  @media (max-width: 900px) {
+    .pf, .pf-case { min-height: 0; height: auto; display: flex; flex-direction: column; }
+    .pf-shot { position: relative; width: 100%; }
+    .pf-widget { min-width: 0; }
+    :global(html.js) .pf-widget, :global(html.js) .pf-case .pf-widget {
+      position: relative; width: auto; margin: -64px 10px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pf-img :global(img) { transition: none; transform: none !important; }
+  }
+</style>
+
+<style is:global>
+  /* Shared widget card look (all four panels). */
+  .pw {
+    position: relative; color: var(--p-ink); background: var(--p-surface);
+    border: 1px solid color-mix(in oklab, var(--p-ink) 14%, transparent);
+    border-radius: 20px; padding: 18px;
+    box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.75), 0 2px 0 0 color-mix(in oklab, var(--p-ink) 6%, transparent) inset;
+    font-family: var(--font-body);
+  }
+  .pw { min-width: 0; }
+  .pw-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .pw-title { font: 600 17px/1.2 var(--font-body); margin: 0; color: var(--p-ink); }
+  .pw-tag {
+    font: 500 10.5px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
+    color: var(--p-muted); border: 1px dashed color-mix(in oklab, var(--p-muted) 70%, transparent);
+    padding: 5px 8px; border-radius: 99px;
+  }
+  .pw button { font: inherit; color: inherit; }
+  .pw :focus-visible { outline: 2px solid var(--p-accent); outline-offset: 2px; }
+</style>

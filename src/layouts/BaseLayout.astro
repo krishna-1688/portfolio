@@ -1,0 +1,78 @@
+---
+import '../styles/global.css';
+import Header from '../components/ui/Header.astro';
+import Footer from '../components/ui/Footer.astro';
+import Cursor from '../components/ui/Cursor.astro';
+import { tokens, projectAccents } from '../config/tokens';
+import { site, todoList, SITE_ORIGIN } from '../config/site';
+import { localize, unlocalize, useStrings, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Path without the language prefix, e.g. '/work/jarvis'. Defaults to the current URL. */
+  path?: string;
+  /** Per-project palette (case-study pages): sets data-project on <body>. */
+  project?: string;
+  /** Which nav item to mark active when no section observer applies. */
+  navActive?: string;
+  ogImage?: string;
+  noindex?: boolean;
+}
+const { lang, title, description, project, navActive, ogImage, noindex = false } = Astro.props;
+const path = Astro.props.path ?? unlocalize(Astro.url.pathname);
+const s = useStrings(lang);
+const abs = (p: string) => new URL(p, SITE_ORIGIN).href;
+const canonical = abs(localize(path, lang));
+
+const vars = (t: Record<string, string>) => Object.entries(t).map(([k, v]) => `--${k}:${v}`).join(';');
+const tokenCss = `:root,:root[data-theme=dark]{${vars(tokens.dark)}}:root[data-theme=light]{${vars(tokens.light)}}@media (prefers-color-scheme:light){:root:not([data-theme]){${vars(tokens.light)}}}`;
+const accent = project && project in projectAccents ? projectAccents[project as keyof typeof projectAccents] : null;
+const accentCss = accent ? `body[data-project]{--turmeric:${accent.dark}}:root[data-theme=light] body[data-project]{--turmeric:${accent.light}}@media (prefers-color-scheme:light){:root:not([data-theme]) body[data-project]{--turmeric:${accent.light}}}` : '';
+const themeInit = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}d.dataset.theme=t;d.classList.add('js')})()`;
+const todos = import.meta.env.DEV ? todoList() : [];
+---
+<!doctype html>
+<html lang={lang} dir="ltr" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={tokens.dark.ground} />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_IN" />
+    {ogImage && <meta property="og:image" content={abs(ogImage)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/clash-display-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/satoshi-400.woff2" as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={tokenCss + accentCss}></style>
+    <script is:inline set:html={themeInit}></script>
+    <slot name="head" />
+    {todos.length > 0 && (
+      <script is:inline set:html={`console.warn(${JSON.stringify('[Pulli] Open TODOs in src/config/site.ts (UI that needs them is hidden):\n  ' + todos.join('\n  '))})`} />
+    )}
+  </head>
+  <body data-project={project} data-nav-active={navActive}>
+    <a class="skip-link" href="#main">{s.a11y.skip}</a>
+    <div class="dot-grid" aria-hidden="true"></div>
+    <Header lang={lang} path={path} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} path={path} />
+    <Cursor lang={lang} />
+    <script>
+      import '../scripts/boot';
+    </script>
+  </body>
+</html>

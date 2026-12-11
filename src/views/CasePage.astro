@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CaseHero from '../components/case/CaseHero.astro';
+import FeatureList from '../components/case/FeatureList.astro';
+import Gallery from '../components/case/Gallery.astro';
+import NextProject from '../components/case/NextProject.astro';
+import PlayPanel from '../components/play/PlayPanel.astro';
+import Icon from '../components/ui/Icon.astro';
+import { getProjects } from '../lib/projects';
+import { fill, useStrings, type Lang } from '../i18n';
+
+interface Props { lang: Lang; slug: string }
+const { lang, slug } = Astro.props;
+const s = useStrings(lang);
+const t = s.case;
+const projects = await getProjects(lang);
+const i = projects.findIndex((p) => p.slug === slug);
+const p = projects[i]!;
+const next = projects[(i + 1) % projects.length]!;
+---
+<BaseLayout lang={lang} title={fill(t.metaTitle, { name: p.name })} description={p.oneLine} path={`/work/${slug}`} project={p.palette} navActive="work">
+  <article class="case" data-case>
+    <CaseHero project={p} lang={lang} total={projects.length} />
+
+    <section class="cs wrap cs-problem" aria-labelledby="cs-problem">
+      <h2 class="label cs-label" id="cs-problem" data-reveal>{t.problem}</h2>
+      <p class="cs-lead" data-reveal>{p.problem}</p>
+    </section>
+
+    <section class="cs wrap" aria-labelledby="cs-built">
+      <h2 class="label cs-label" id="cs-built" data-reveal>{t.built}</h2>
+      <FeatureList features={p.features} />
+    </section>
+
+    <section class="cs cs-play" aria-labelledby="cs-play">
+      <div class="wrap">
+        <div class="cs-play-head">
+          <h2 class="label cs-label" id="cs-play" data-reveal>{t.play}</h2>
+          <p class="cs-note mono" data-reveal>{t.playNote}</p>
+        </div>
+        <div class="cs-play-panel" data-reveal>
+          <PlayPanel project={p} lang={lang} size="case" />
+        </div>
+      </div>
+    </section>
+
+    <section class="cs wrap" aria-labelledby="cs-gallery">
+      <h2 class="label cs-label" id="cs-gallery" data-reveal>{t.gallery}</h2>
+      <Gallery items={p.gallery} lang={lang} />
+    </section>
+
+    <section class="cs wrap cs-hood" aria-labelledby="cs-hood">
+      <h2 class="label cs-label" id="cs-hood" data-reveal>{t.hood}</h2>
+      <div class="cs-hood-grid">
+        <div data-reveal>
+          <p class="cs-sub mono">{t.builtWith}</p>
+          <ul class="cs-stack">{p.stack.map((x) => <li class="pill">{x}</li>)}</ul>
+        </div>
+        <div class="cs-decision" data-reveal>
+          <p class="cs-sub mono">{t.decision}</p>
+          <h3 class="cs-d-title">{p.decision.title}</h3>
+          <p class="cs-d-body">{p.decision.body}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cs wrap cs-outcome" aria-labelledby="cs-outcome">
+      <h2 class="label cs-label" id="cs-outcome" data-reveal>{t.outcome}</h2>
+      <div class="cs-out-grid" data-reveal>
+        <p class="cs-out-fact"><span class="cs-out-n">{p.headline.value}</span><span class="cs-out-c">{p.headline.caption}</span></p>
+        <p class="cs-lead">{p.outcome}</p>
+      </div>
+      {p.honesty && (
+        <aside class="cs-honest" data-reveal aria-label={t.note}>
+          <span class="cs-honest-ico" aria-hidden="true"><Icon name="check" size={16} /></span>
+          <div><p class="cs-sub mono">{t.note}</p><p class="cs-honest-text">{p.honesty}</p></div>
+        </aside>
+      )}
+    </section>
+
+    <NextProject next={next} lang={lang} />
+  </article>
+</BaseLayout>
+
+<style>
+  .cs { padding-block: clamp(64px, 10vw, 150px) 0; }
+  .cs-label { margin: 0 0 clamp(24px, 3vw, 44px); }
+  .cs-lead {
+    font: 500 clamp(24px, 3vw, 44px)/1.25 var(--font-display); letter-spacing: -0.02em; color: var(--chalk);
+    margin: 0; max-width: 30ch; text-wrap: pretty;
+  }
+  .cs-play-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; }
+  .cs-note { color: var(--dust); font-size: 13px; margin: 0 0 clamp(24px, 3vw, 44px); }
+  .cs-play-panel {
+    padding: clamp(18px, 3vw, 48px); border-radius: 28px; border: 1px solid var(--rule);
+    background: var(--ground-2);
+  }
+  .cs-sub { color: var(--dust); font-size: 12.5px; margin: 0 0 16px; }
+  .cs-hood-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 88px); }
+  .cs-stack { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+  .cs-decision { padding-left: clamp(0px, 3vw, 44px); border-left: 1px solid var(--rule); }
+  .cs-d-title { font: 600 clamp(26px, 2.8vw, 40px)/1.1 var(--font-display); letter-spacing: -0.02em; margin: 0 0 16px; }
+  .cs-d-body { color: var(--chalk-2); font-size: clamp(16px, 1.2vw, 18px); line-height: 1.65; margin: 0; max-width: 56ch; }
+  .cs-out-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(32px, 5vw, 88px); align-items: center; }
+  .cs-out-fact { display: grid; gap: 10px; margin: 0; }
+  .cs-out-n { font: 600 clamp(88px, 13vw, 200px)/0.85 var(--font-display); letter-spacing: -0.05em; color: var(--turmeric); }
+  .cs-out-c { color: var(--dust); font: 400 14px/1.4 var(--font-mono); }
+  .cs-honest {
+    display: flex; gap: 16px; align-items: flex-start; margin-top: clamp(48px, 6vw, 80px); padding: 22px 24px; max-width: 760px;
+    border: 1px dashed var(--rule); border-radius: 18px;
+  }
+  .cs-honest-ico { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--turmeric); border: 1px solid var(--rule); }
+  .cs-honest .cs-sub { margin-bottom: 6px; }
+  .cs-honest-text { margin: 0; color: var(--chalk-2); line-height: 1.6; }
+  .case :global(.np) { margin-top: clamp(80px, 12vw, 180px); }
+  @media (max-width: 900px) {
+    .cs-hood-grid, .cs-out-grid { grid-template-columns: 1fr; }
+    .cs-decision { padding-left: 0; border-left: 0; padding-top: 28px; border-top: 1px solid var(--rule); }
+    .cs-play-panel { padding: 12px; border-radius: 22px; }
+  }
+</style>
+
+<script>
+  /* Morph only into the next project: hand the shared names from this hero to the next panel. */
+  type SwapEvent = Event & { viewTransition?: unknown; activation?: { entry?: { url?: string } } | null };
+  addEventListener('pageswap', (ev) => {
+    const e = ev as SwapEvent;
+    if (!e.viewTransition) return;
+    const url = e.activation?.entry?.url;
+    const title = document.querySelector<HTMLElement>('[data-case-title]');
+    const shot = document.querySelector<HTMLElement>('[data-case-shot]');
+    title?.style.setProperty('view-transition-name', 'none');
+    shot?.style.setProperty('view-transition-name', 'none');
+    const np = document.querySelector<HTMLAnchorElement>('[data-np]');
+    if (np && url && new URL(url).pathname === new URL(np.href).pathname) {
+      np.querySelector<HTMLElement>('[data-np-title]')!.style.viewTransitionName = 'case-title';
+      np.querySelector<HTMLElement>('[data-np-shot]')!.style.viewTransitionName = 'case-shot';
+    }
+  });
+</script>

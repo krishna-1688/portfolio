@@ -1,0 +1,181 @@
+---
+/** Adbrum: a 4×3 sample plot layout. Tap or arrow-key to a plot; the bar shows its details. */
+import Icon from '../ui/Icon.astro';
+import { useStrings, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; uid: string }
+const { lang, uid } = Astro.props;
+const t = useStrings(lang).play.adbrum;
+
+type Status = 'available' | 'reserved' | 'sold';
+type Facing = 'north' | 'east' | 'south' | 'west';
+// Sample data: this is a demo layout, labelled as such in the UI.
+const plots: { n: number; c: number; f: Facing; s: Status }[] = [
+  { n: 1, c: 2.6, f: 'east', s: 'available' }, { n: 2, c: 2.6, f: 'east', s: 'sold' },
+  { n: 3, c: 3.1, f: 'north', s: 'available' }, { n: 4, c: 3.1, f: 'north', s: 'reserved' },
+  { n: 5, c: 2.4, f: 'west', s: 'reserved' }, { n: 6, c: 2.4, f: 'west', s: 'available' },
+  { n: 7, c: 2.8, f: 'south', s: 'available' }, { n: 8, c: 2.8, f: 'south', s: 'sold' },
+  { n: 9, c: 4.0, f: 'east', s: 'available' }, { n: 10, c: 3.4, f: 'north', s: 'sold' },
+  { n: 11, c: 3.4, f: 'north', s: 'available' }, { n: 12, c: 4.2, f: 'west', s: 'reserved' },
+];
+const RATE = 520000; // ₹ per cent, sample
+const lakh = (c: number) => `₹${((c * RATE) / 100000).toFixed(1)} L`;
+const pad = (n: number) => String(n).padStart(2, '0');
+const label = (p: (typeof plots)[number]) =>
+  `${t.plot} ${p.n}, ${p.c} ${t.cents}, ${t[p.f]}, ${t[p.s]}, ${lakh(p.c)}`;
+const start = 2; // plot 3
+const p0 = plots[start]!;
+const data = plots.map((p) => ({ n: pad(p.n), c: `${p.c} ${t.cents}`, f: t[p.f], s: p.s, sl: t[p.s], p: lakh(p.c), a: label(p) }));
+---
+<div class="pw ap" data-ap data-plots={JSON.stringify(data)}>
+  <div class="pw-head">
+    <p class="pw-title">{t.title}</p>
+    <span class="pw-tag">{t.label}</span>
+  </div>
+
+  <div class="ap-map">
+    <span class="ap-compass" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 2 L14 14 L10 11.5 L6 14 Z" /></svg>N</span>
+    <div class="ap-grid" role="group" aria-label={t.grid} aria-describedby={`${uid}-hint`}>
+      {plots.map((p, i) => (
+        <>
+          {i === 8 && <div class="ap-road" aria-hidden="true"><span>{t.road}</span></div>}
+          <button
+            type="button"
+            class="ap-plot"
+            data-s={p.s}
+            data-i={i}
+            aria-pressed={i === start ? 'true' : 'false'}
+            aria-label={label(p)}
+            tabindex={i === start ? 0 : -1}
+          >
+            <span class="ap-n">{p.n}</span>
+            {p.s === 'sold' && <svg class="ap-x" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8" /></svg>}
+          </button>
+        </>
+      ))}
+    </div>
+    <span class="ap-gate mono" aria-hidden="true">{t.gate}</span>
+  </div>
+  <p id={`${uid}-hint`} class="visually-hidden">{t.hint}</p>
+
+  <div class="ap-bar">
+    <dl class="ap-dl">
+      <div><dt>{t.plot}</dt><dd data-k="n">{pad(p0.n)}</dd></div>
+      <div><dt>{t.size}</dt><dd data-k="c">{p0.c} {t.cents}</dd></div>
+      <div><dt>{t.facing}</dt><dd data-k="f">{t[p0.f]}</dd></div>
+      <div class="ap-st"><dt>{t.status}</dt><dd data-k="s"><i class="ap-sw" data-s={p0.s} aria-hidden="true"></i><span data-k="sl">{t[p0.s]}</span></dd></div>
+      <div><dt>{t.price}</dt><dd data-k="p" class="ap-price">{lakh(p0.c)}</dd></div>
+    </dl>
+    <span class="ap-ask" data-s={p0.s} aria-hidden="true"><Icon name="whatsapp" size={15} />{t.ask}</span>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-ap-live></p>
+</div>
+
+<style>
+  .ap-map {
+    position: relative; padding: 26px 14px 30px; border-radius: 14px;
+    background: var(--p-bg);
+    background-image: radial-gradient(color-mix(in oklab, var(--p-ink) 14%, transparent) 1px, transparent 1.4px);
+    background-size: 12px 12px;
+  }
+  .ap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .ap-road {
+    grid-column: 1 / -1; height: 20px; margin: 2px -14px; display: grid; place-items: center;
+    background: color-mix(in oklab, var(--p-ink) 9%, transparent);
+    border-block: 1px dashed color-mix(in oklab, var(--p-ink) 22%, transparent);
+  }
+  .ap-road span { font: 500 9.5px/1 var(--font-mono); letter-spacing: 0.08em; color: var(--p-muted); text-transform: uppercase; }
+  .ap-plot {
+    position: relative; min-height: 44px; aspect-ratio: 1.9; border-radius: 6px; cursor: pointer;
+    display: grid; place-items: center; border: 1.5px solid transparent;
+    transition: transform 260ms var(--ease-spring, cubic-bezier(.3,1.6,.5,1)), box-shadow 200ms ease, background-color 200ms ease;
+  }
+  .ap-plot[data-s='available'] { background: var(--p-accent); color: var(--p-onAccent); }
+  .ap-plot[data-s='reserved'] {
+    color: var(--p-ink); border-color: var(--p-warn);
+    background: repeating-linear-gradient(135deg, color-mix(in oklab, var(--p-warn) 30%, transparent) 0 4px, transparent 4px 9px), var(--p-surface);
+  }
+  .ap-plot[data-s='sold'] { background: color-mix(in oklab, var(--p-ink) 16%, var(--p-bg)); color: var(--p-muted); }
+  .ap-n { font: 600 13px/1 var(--font-body); font-variant-numeric: tabular-nums; }
+  .ap-x { position: absolute; right: 5px; bottom: 5px; width: 9px; height: 9px; stroke: currentColor; stroke-width: 1.6; fill: none; }
+  .ap-plot:hover { transform: translateY(-2px); }
+  .ap-plot[aria-pressed='true'] {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 0 0 2px var(--p-surface), 0 0 0 4px var(--p-ink), 0 12px 20px -8px rgb(0 0 0 / 0.4);
+    z-index: 1;
+  }
+  .ap-compass {
+    position: absolute; right: 12px; top: 7px; display: flex; align-items: center; gap: 2px;
+    font: 600 10px/1 var(--font-mono); color: var(--p-muted);
+  }
+  .ap-compass svg { width: 12px; height: 12px; fill: var(--p-muted); }
+  .ap-gate {
+    position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%);
+    font-size: 9.5px; color: var(--p-muted); padding: 2px 8px; border: 1px solid color-mix(in oklab, var(--p-ink) 22%, transparent); border-radius: 4px;
+  }
+
+  .ap-bar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+  .ap-dl { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; }
+  .ap-dl div { min-width: 0; }
+  .ap-dl dt { font: 500 9.5px/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--p-muted); }
+  .ap-dl dd { margin: 2px 0 0; font: 600 14px/1.2 var(--font-body); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .ap-dl dd.is-swap { animation: ap-swap 360ms var(--ease-out-soft); }
+  .ap-price { color: var(--p-accent); }
+  .ap-sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .ap-sw[data-s='available'] { background: var(--p-accent); }
+  .ap-sw[data-s='reserved'] { border: 1.5px solid var(--p-warn); background: repeating-linear-gradient(135deg, var(--p-warn) 0 2px, transparent 2px 4px); }
+  .ap-sw[data-s='sold'] { background: color-mix(in oklab, var(--p-ink) 30%, var(--p-bg)); }
+  .ap-ask {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 13px; border-radius: 99px;
+    background: var(--p-accent); color: var(--p-onAccent); font: 600 12.5px/1 var(--font-body);
+    transition: opacity 200ms ease, filter 200ms ease;
+  }
+  .ap-ask[data-s='sold'] { opacity: 0.4; filter: grayscale(1); }
+  @keyframes ap-swap { from { opacity: 0; transform: translateY(6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .ap-plot { transition: none; }
+    .ap-plot:hover, .ap-plot[aria-pressed='true'] { transform: none; }
+    .ap-dl dd.is-swap { animation: none; }
+  }
+</style>
+
+<script>
+  type Plot = { n: string; c: string; f: string; s: string; sl: string; p: string; a: string };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-ap]')) {
+    if (root.dataset.bound) continue;
+    root.dataset.bound = '1';
+    const data = JSON.parse(root.dataset.plots || '[]') as Plot[];
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('.ap-plot')];
+    const live = root.querySelector<HTMLElement>('[data-ap-live]')!;
+    const ask = root.querySelector<HTMLElement>('.ap-ask')!;
+    const set = (k: string, v: string) => {
+      const el = root.querySelector<HTMLElement>(`[data-k="${k}"]`);
+      if (!el) return;
+      if (k === 's') { el.querySelector('i')!.dataset.s = v; return; }
+      el.textContent = v;
+      const dd = el.closest('dd')!;
+      dd.classList.remove('is-swap'); void dd.offsetWidth; dd.classList.add('is-swap');
+    };
+    const select = (i: number, focus = false) => {
+      const d = data[i]; if (!d) return;
+      btns.forEach((b, j) => { b.setAttribute('aria-pressed', String(i === j)); b.tabIndex = i === j ? 0 : -1; });
+      if (focus) btns[i]!.focus();
+      set('n', d.n); set('c', d.c); set('f', d.f); set('s', d.s); set('sl', d.sl); set('p', d.p);
+      ask.dataset.s = d.s;
+      live.textContent = d.a;
+    };
+    btns.forEach((b, i) => b.addEventListener('click', () => select(i)));
+    root.querySelector('.ap-grid')!.addEventListener('keydown', (e) => {
+      const ev = e as KeyboardEvent;
+      const cur = btns.findIndex((b) => b.getAttribute('aria-pressed') === 'true');
+      const move: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 4, ArrowUp: -4 };
+      let next = cur;
+      if (ev.key in move) next = cur + move[ev.key]!;
+      else if (ev.key === 'Home') next = 0;
+      else if (ev.key === 'End') next = btns.length - 1;
+      else return;
+      ev.preventDefault();
+      if (next >= 0 && next < btns.length) select(next, true);
+    });
+  }
+</script>

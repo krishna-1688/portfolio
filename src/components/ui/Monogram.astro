@@ -1,0 +1,18 @@
+---
+/** 3×3 pulli (dots) with one unbroken sikku loop: a diamond that circles each corner dot. */
+interface Props { size?: number; class?: string; draw?: boolean }
+const { size = 28, class: cls, draw = false } = Astro.props;
+const dots = [5, 12, 19].flatMap((y) => [5, 12, 19].map((x) => ({ x, y })));
+---
+<svg class:list={['monogram', draw && 'is-draw', cls]} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  {dots.map((d) => <circle cx={d.x} cy={d.y} r="1.35" fill="currentColor" />)}
+  <path
+    d="M12 1.5L7.9 5.6A3 3 0 1 0 5.6 7.9L1.5 12L5.6 16.1A3 3 0 1 0 7.9 18.4L12 22.5L16.1 18.4A3 3 0 1 0 18.4 16.1L22.5 12L18.4 7.9A3 3 0 1 0 16.1 5.6Z"
+    fill="none" stroke="var(--turmeric)" stroke-width="1.3" stroke-linejoin="round" pathLength="1"
+  />
+</svg>
+<style>
+  .monogram path { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 900ms var(--ease-out-soft); }
+  :global(a:is(:hover, :focus-visible)) .monogram path { animation: mono-draw 1100ms var(--ease-out-soft); }
+  @keyframes mono-draw { from { stroke-dashoffset: 1; } }
+</style>
