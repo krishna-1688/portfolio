@@ -4,6 +4,7 @@ import SectionHead from './SectionHead.astro';
 import Icon from '../ui/Icon.astro';
 import { makeKolam, PRESETS } from '../../lib/kolam';
 import { contact } from '../../config/site';
+import { waLink, mailLink } from '../../lib/wa';
 import { useStrings, type Lang } from '../../i18n';
 
 interface Props { lang: Lang }
@@ -16,6 +17,9 @@ const budgets = Object.values(c.budgets);
 const timelines = Object.values(c.timelines);
 const stepNames = [c.steps.need, c.steps.scope, c.steps.details, c.steps.review];
 const routes = { wa: contact.whatsapp, email: contact.email };
+// Real links in the HTML (not "#"); the script rewrites them with the full message on the Review step.
+const waHref = routes.wa ? waLink(routes.wa, c.fallbackMessage) : '';
+const mailHref = routes.email ? mailLink(routes.email, c.subjectGeneric, c.fallbackMessage) : '';
 ---
 <section id="contact" class="section contact wrap" data-nav-section="contact" aria-labelledby="contact-title">
   <div class="ct-grid">
@@ -97,17 +101,17 @@ const routes = { wa: contact.whatsapp, email: contact.email };
         <fieldset class="ct-step" data-ct-step="3">
           <legend class="ct-q">{c.reviewTitle}</legend>
           <div class="ct-msg-wrap">
-            <pre class="ct-msg" data-ct-msg tabindex="0"></pre>
+            <pre class="ct-msg" data-ct-msg tabindex="0">{c.fallbackMessage}</pre>
             <span class="ct-msg-tail" aria-hidden="true"></span>
           </div>
           <div class="ct-sends">
             {routes.wa && (
-              <a class="btn btn-primary btn-sm" data-ct-send="whatsapp" href="#" target="_blank" rel="noopener noreferrer" data-magnetic="8" data-cursor="send">
+              <a class="btn btn-primary btn-sm" data-ct-send="whatsapp" href={waHref} target="_blank" rel="noopener noreferrer" data-magnetic="8" data-cursor="send">
                 <span class="roll"><span>{c.sendWa}</span><span aria-hidden="true">{c.sendWa}</span></span>
                 <span class="btn-chip" aria-hidden="true"><Icon name="whatsapp" size={16} /><Icon name="whatsapp" size={16} /></span></a>
             )}
             {routes.email && (
-              <a class={`btn ${routes.wa ? 'btn-ghost' : 'btn-primary'} btn-sm`} data-ct-send="email" href="#" data-magnetic="8" data-cursor="send">
+              <a class={`btn ${routes.wa ? 'btn-ghost' : 'btn-primary'} btn-sm`} data-ct-send="email" href={mailHref} data-magnetic="8" data-cursor="send">
                 <span class="roll"><span>{c.sendEmail}</span><span aria-hidden="true">{c.sendEmail}</span></span>
                 <span class="btn-chip" aria-hidden="true"><Icon name="mail" size={16} /><Icon name="mail" size={16} /></span></a>
             )}

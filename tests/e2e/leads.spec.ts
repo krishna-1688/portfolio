@@ -117,4 +117,51 @@ test.describe('leads (home)', () => {
     await expect(page.locator('[data-ct-kolam]')).toHaveClass(/is-closed/);
     expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Reach me at: meera@example.com');
   });
+
+  test('raw HTML (no JavaScript) has real contact links, a filled preview and the right address', async ({ request }) => {
+    const html = await (await request.get('/')).text();
+    expect(html).not.toMatch(/data-(sketch-send|ct-send)[^>]*href="#"|href="#"[^>]*data-(sketch-send|ct-send)/);
+    expect(html).toMatch(/href="https:\/\/wa\.me\/917010526681\?text=[^"]+"[^>]*data-sketch-send|data-sketch-send[^>]*href="https:\/\/wa\.me\/917010526681\?text=/);
+    expect(html).toMatch(/data-ct-send="whatsapp" href="https:\/\/wa\.me\/917010526681\?text=/);
+    expect(html).toMatch(/data-ct-send="email" href="mailto:poongothaisridar@gmail\.com\?subject=/);
+    expect(html).toMatch(/data-ct-msg[^>]*>Hi Krishna, I&#39;d like to talk about a website project\./);
+    expect(html).toContain('<link rel="canonical" href="https://krishna-portfolio-chi-six.vercel.app/">');
+    expect(html).not.toContain('pages.dev');
+    expect(html).not.toMatch(/yourname\.in|your-site\.in|Your name, right/);
+  });
+
+  test('phone: WhatsApp opens with the message (sketch and contact)', async ({ browser }) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const page = await ctx.newPage();
+    await skipPreloader(page);
+    await page.goto('/');
+    // Sketch: type a name, tap send
+    await page.locator('[data-sketch-form] input[name="name"]').fill('Asha Studio');
+    const send = page.locator('[data-sketch-send]');
+    await send.scrollIntoViewIfNeeded();
+    const [pop1] = await Promise.all([page.waitForEvent('popup'), send.tap()]);
+    const u1 = decodeURIComponent(pop1.url().replace(/\+/g, ' '));
+    expect(u1).toContain('917010526681');
+    expect(u1).toContain('I sketched a site for Asha Studio');
+    await pop1.close();
+    // Contact: complete the form, tap WhatsApp
+    const form = page.locator('[data-ct]');
+    await form.scrollIntoViewIfNeeded();
+    const next = form.locator('[data-ct-next]');
+    await form.getByRole('checkbox', { name: 'Website design' }).check();
+    await next.tap();
+    await form.getByRole('radio', { name: 'Not sure yet' }).first().check();
+    await form.getByRole('radio', { name: 'Just exploring' }).check();
+    await next.tap();
+    await form.locator('input[name="name"]').fill('Asha');
+    await form.locator('input[name="reach"]').fill('9876543210');
+    await next.tap();
+    await expect(form.locator('[data-ct-msg]')).toContainText('Reach me at: 9876543210');
+    const [pop2] = await Promise.all([page.waitForEvent('popup'), form.locator('[data-ct-send="whatsapp"]').tap()]);
+    const u = decodeURIComponent(pop2.url().replace(/\+/g, ' '));
+    expect(u).toContain('917010526681');
+    expect(u).toContain("Hi Krishna, I'm Asha");
+    await ctx.close();
+  });
 });

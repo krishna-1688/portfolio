@@ -147,7 +147,7 @@
     "map": "On the map",
     "searchQuery": "best place near me",
     "linkText": "You have to see this place",
-    "site": "your-site.in",
+    "site": "sunrise-bakery.in",
     "pageTitle": "Come on in.",
     "pageSub": "Everything you need, on one clear page.",
     "book": "Book",
@@ -276,7 +276,8 @@
     "intro": "Type a name, pick what it is and a mood. A sample site sketches itself here. Nothing is saved.",
     "name": "Name",
     "namePlaceholder": "Your business or idea",
-    "nameDefault": "Your name",
+    "nameDefault": "Sunrise Bakery",
+    "nameAsked": "my business",
     "type": "What is it?",
     "mood": "Mood",
     "shuffle": "Shuffle headline",
@@ -406,6 +407,8 @@
       "reachLine": "Reach me at: {v}",
       "subject": "Project enquiry from {name}"
     },
-    "noscript": "This form needs JavaScript to write your message."
+    "subjectGeneric": "Website project enquiry",
+  "fallbackMessage": "Hi Krishna, I'd like to talk about a website project.",
+  "noscript": "This form needs JavaScript to write your message."
   }
 }

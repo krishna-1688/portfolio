@@ -4,6 +4,7 @@ import SectionHead from './SectionHead.astro';
 import Icon from '../ui/Icon.astro';
 import { types, moods, typeKeys, moodKeys, renderDesktop, renderPhone, moodVars, type SketchState } from '../../content/sketch';
 import { contact } from '../../config/site';
+import { waLink, mailLink } from '../../lib/wa';
 import { fill, useStrings, type Lang } from '../../i18n';
 
 interface Props { lang: Lang }
@@ -12,12 +13,15 @@ const s = useStrings(lang);
 const t = s.sketch;
 const init: SketchState = { name: t.nameDefault, type: 'local', mood: 'warm', h: 0 };
 const route = contact.whatsapp ? 'whatsapp' : contact.email ? 'email' : null;
+// Real links in the HTML (not "#"): the script only refines the text as the visitor types.
+const ideaText = fill(t.message, { name: t.nameAsked, type: types[init.type].label, mood: moods[init.mood].label });
+const ideaHref = route === 'whatsapp' ? waLink(contact.whatsapp!, ideaText) : route === 'email' ? mailLink(contact.email!, fill(t.subject, { name: t.nameAsked }), ideaText) : '';
 ---
 <section id="sketch" class="section sketch wrap" aria-labelledby="sketch-title">
   <SectionHead id="sketch-title" label={t.label} title={t.title} muted={t.titleMuted} />
   <div class="sk-grid">
     <form class="sk-form" data-sketch-form data-wa={contact.whatsapp ?? ''} data-email={contact.email ?? ''} data-default={t.nameDefault}
-      data-strings={JSON.stringify({ message: t.message, subject: t.subject, copied: t.copied, openedWa: t.openedWa, openedEmail: t.openedEmail, previewLabel: t.previewLabel })}
+      data-strings={JSON.stringify({ nameAsked: t.nameAsked, message: t.message, subject: t.subject, copied: t.copied, openedWa: t.openedWa, openedEmail: t.openedEmail, previewLabel: t.previewLabel })}
       onsubmit="return false" data-reveal>
       <p class="sk-intro">{t.intro}</p>
 
@@ -53,7 +57,7 @@ const route = contact.whatsapp ? 'whatsapp' : contact.email ? 'email' : null;
           <span class="sk-shuffle-ico" aria-hidden="true"><Icon name="shuffle" size={16} /></span><span>{t.shuffle}</span>
         </button>
         {route ? (
-          <a class="btn btn-primary btn-sm" href="#" data-sketch-send data-route={route} data-magnetic="8" target="_blank" rel="noopener noreferrer" data-cursor="send">
+          <a class="btn btn-primary btn-sm" href={ideaHref} data-sketch-send data-route={route} data-magnetic="8" target="_blank" rel="noopener noreferrer" data-cursor="send">
             <span class="roll"><span>{t.send}</span><span aria-hidden="true">{t.send}</span></span>
             <span class="btn-chip" aria-hidden="true"><Icon name="arrow" size={16} /><Icon name="arrow" size={16} /></span>
           </a>
@@ -70,7 +74,7 @@ const route = contact.whatsapp ? 'whatsapp' : contact.email ? 'email' : null;
 
     <div class="sk-stage" data-sketch-stage role="img" aria-label={fill(t.previewLabel, { name: init.name })} data-reveal>
       <div class="sk-desk" data-tilt>
-        <div class="sk-bar" aria-hidden="true"><i></i><i></i><i></i><span data-sketch-host>yourname.in</span></div>
+        <div class="sk-bar" aria-hidden="true"><i></i><i></i><i></i><span data-sketch-host>sunrisebakery.in</span></div>
         <div class="sk-site" data-sketch-desk style={moodVars(init.mood)} set:html={renderDesktop(init)} />
       </div>
       <div class="sk-phone" data-tilt>
@@ -211,7 +215,8 @@ const route = contact.whatsapp ? 'whatsapp' : contact.email ? 'email' : null;
       const fd = new FormData(form);
       return { name: cleanName(String(fd.get('name') || ''), form.dataset.default || ''), type: fd.get('type') as SiteType, mood: fd.get('mood') as Mood, h };
     };
-    const message = (st: SketchState) => fill(S.message!, { name: st.name, type: types[st.type].label, mood: moods[st.mood].label });
+    const typedName = () => String(new FormData(form).get('name') || '').trim();
+    const message = (st: SketchState) => fill(S.message!, { name: typedName() ? st.name : S.nameAsked!, type: types[st.type].label, mood: moods[st.mood].label });
 
     let last = '';
     const render = (animate: boolean) => {
@@ -227,14 +232,14 @@ const route = contact.whatsapp ? 'whatsapp' : contact.email ? 'email' : null;
           if (animate) { el.classList.remove('is-swap'); void el.offsetWidth; el.classList.add('is-swap'); }
         }
       }
-      const slug = st.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 20) || 'yourname';
+      const slug = st.name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '').slice(0, 20) || 'sunrisebakery';
       host.textContent = `${slug}.in`;
       stage.setAttribute('aria-label', fill(S.previewLabel!, { name: st.name }));
       if (send) {
         const text = message(st);
         send.href = send.dataset.route === 'whatsapp'
           ? waLink(form.dataset.wa!, text)
-          : mailLink(form.dataset.email!, fill(S.subject!, { name: st.name }), text);
+          : mailLink(form.dataset.email!, fill(S.subject!, { name: typedName() ? st.name : S.nameAsked! }), text);
       }
     };
 

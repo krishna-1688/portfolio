@@ -47,7 +47,7 @@ export const contact = {
 };
 
 /** Placeholder origin used only while TODO_DOMAIN is unset (canonical URLs, sitemap). */
-export const SITE_ORIGIN = contact.domain ?? 'https://krishna-kumar.pages.dev';
+export const SITE_ORIGIN = contact.domain ?? 'https://krishna-portfolio-chi-six.vercel.app';
 
 export function todoList(): string[] {
   const out: string[] = [];
