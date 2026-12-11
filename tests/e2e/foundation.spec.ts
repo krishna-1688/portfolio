@@ -50,7 +50,7 @@ test('mobile menu opens and closes', async ({ page }) => {
 test('no horizontal overflow at small widths', async ({ page }) => {
   for (const w of [360, 768]) {
     await page.setViewportSize({ width: w, height: 800 });
-    for (const p of ['/', '/work/adbrum-properties/']) {
+    for (const p of ['/', '/work/real-estate-listings/']) {
       await page.goto(p);
       const sw = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(sw, `${p} at ${w}`).toBeLessThanOrEqual(w);

@@ -7,7 +7,7 @@ export const site = {
   name: 'Krishna Kumar',
   shortName: 'Krishna',
   role: 'Web designer and developer',
-  location: 'Perambalur and Chennai, Tamil Nadu',
+  location: 'Chennai, Tamil Nadu',
   study: 'B.Tech Computer Science, VIT Chennai',
   languages: ['Tamil', 'English'],
   github: 'https://github.com/krishna-1688',

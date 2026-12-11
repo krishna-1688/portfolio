@@ -1,7 +1,7 @@
 {
   "order": 3,
   "key": "dental",
-  "name": "D Rams Dental Cares",
+  "name": "Dental Clinic",
   "palette": "dental",
   "kind": {
     "en": "Website · Healthcare · Perambalur"
@@ -28,7 +28,7 @@
   },
   "cover": "dental/desktop-hero.png",
   "coverAlt": {
-    "en": "D Rams Dental Cares home page in deep teal: 'Painless treatment. Every step explained. No surprises.' beside a 3D tooth."
+    "en": "Dental clinic home page in deep teal: 'Painless treatment. Every step explained. No surprises.' beside a 3D tooth."
   },
   "phone": "dental/phone-hero.png",
   "phoneAlt": {

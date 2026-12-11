@@ -1,5 +1,5 @@
 ---
-/** D Rams Dental: a 3D molar (Three.js, loaded only near view) with drag-to-turn and a cut-away slider. */
+/** Dental clinic: a 3D molar (Three.js, loaded only near view) with drag-to-turn and a cut-away slider. */
 import { useStrings, type Lang } from '../../i18n';
 
 interface Props { lang: Lang }
@@ -8,7 +8,7 @@ const t = useStrings(lang).play.dental;
 ---
 <div class="pw dt" data-dt>
   <div class="pw-head">
-    <p class="pw-title">D Rams · 3D</p>
+    <p class="pw-title">Dental · 3D</p>
     <span class="pw-tag">{t.label}</span>
   </div>
   <div class="dt-stage" data-stage role="slider" tabindex="0" aria-label={t.canvas} aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0°">

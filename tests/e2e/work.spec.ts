@@ -8,7 +8,7 @@ test.describe('work section (home)', () => {
   test('four cards in order, toggle to list and back', async ({ page }) => {
     await page.goto('/');
     const names = page.locator('[data-card] .card-name');
-    await expect(names).toHaveText(['Adbrum Properties', 'Stock Portal', 'D Rams Dental Cares', 'J.A.R.V.I.S']);
+    await expect(names).toHaveText(['Real Estate Listings', 'Stock Portal', 'Dental Clinic', 'J.A.R.V.I.S']);
     await page.locator('[data-view-btn="list"]').click();
     await expect(page.locator('[data-view-btn="list"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-list]')).toBeVisible();
@@ -18,9 +18,9 @@ test.describe('work section (home)', () => {
     await expect(page.locator('[data-stack]')).toBeVisible();
   });
 
-  test('Adbrum plots: mouse and keyboard', async ({ page }) => {
+  test('Real estate plots: mouse and keyboard', async ({ page }) => {
     await page.goto('/');
-    const ap = page.locator('[data-card][data-slug="adbrum-properties"] [data-ap]');
+    const ap = page.locator('[data-card][data-slug="real-estate-listings"] [data-ap]');
     await ap.scrollIntoViewIfNeeded();
     await ap.locator('.ap-plot').nth(4).click();
     await expect(ap.locator('[data-k="n"]')).toHaveText('05');
@@ -68,11 +68,11 @@ test.describe('work section (home)', () => {
     await page.goto('/');
     await page.waitForLoadState('networkidle');
     expect(urls.some((u) => /dentalScene/.test(u))).toBe(false);
-    await page.locator('[data-card][data-slug="d-rams-dental"]').scrollIntoViewIfNeeded();
-    await expect(page.locator('[data-card][data-slug="d-rams-dental"] [data-dt]')).toHaveClass(/is-live/, { timeout: 10_000 });
+    await page.locator('[data-card][data-slug="dental-clinic"]').scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-card][data-slug="dental-clinic"] [data-dt]')).toHaveClass(/is-live/, { timeout: 10_000 });
     expect(urls.some((u) => /dentalScene/.test(u))).toBe(true);
     // keyboard turns the tooth (role=slider)
-    const stage = page.locator('[data-card][data-slug="d-rams-dental"] [data-stage]');
+    const stage = page.locator('[data-card][data-slug="dental-clinic"] [data-stage]');
     const before = await stage.getAttribute('aria-valuenow');
     await stage.focus();
     await page.keyboard.press('ArrowRight');
@@ -88,14 +88,14 @@ test.describe('touch', () => {
     const sc = page.locator('[data-card][data-slug="stock-portal"] [data-sc]');
     await sc.locator('.sc-row[data-id="p1"] [data-d="1"]').tap();
     await expect(sc.locator('.sc-row[data-id="p1"] output')).toHaveText('13');
-    const ap = page.locator('[data-card][data-slug="adbrum-properties"] [data-ap]');
+    const ap = page.locator('[data-card][data-slug="real-estate-listings"] [data-ap]');
     await ap.locator('.ap-plot').nth(8).tap();
     await expect(ap.locator('[data-k="n"]')).toHaveText('09');
   });
 });
 
 test.describe('case studies', () => {
-  const slugs = ['adbrum-properties', 'stock-portal', 'd-rams-dental', 'jarvis'];
+  const slugs = ['real-estate-listings', 'stock-portal', 'dental-clinic', 'jarvis'];
   for (const slug of slugs) {
     test(`${slug} renders`, async ({ page }) => {
       const res = await page.goto(`/work/${slug}/`);
@@ -114,7 +114,7 @@ test.describe('case studies', () => {
   });
 
   test('dental has no GitHub link and no label while TODO', async ({ page }) => {
-    await page.goto('/work/d-rams-dental/');
+    await page.goto('/work/dental-clinic/');
     await expect(page.locator('a[href*="github.com"]:not(footer a)')).toHaveCount(0);
     await expect(page.locator('.ch-status')).toHaveCount(0);
   });
@@ -139,6 +139,6 @@ test.describe('case studies', () => {
 
   test('next project links in a loop', async ({ page }) => {
     await page.goto('/work/jarvis/');
-    await expect(page.locator('[data-np]')).toHaveAttribute('href', '/work/adbrum-properties');
+    await expect(page.locator('[data-np]')).toHaveAttribute('href', '/work/real-estate-listings');
   });
 });

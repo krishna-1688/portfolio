@@ -37,10 +37,10 @@
       "evening": "Good evening",
       "night": "Good night"
     },
-    "timeIn": "in Perambalur",
+    "timeIn": "in Chennai",
     "title": "Every visit starts at a doorstep.",
     "sub": "I design the welcome.",
-    "intro": "I'm Krishna Kumar, a web designer and developer from Perambalur. I build websites and web apps for founders, creators and businesses: fast, bilingual, and made to turn visitors into conversations.",
+    "intro": "I'm Krishna Kumar, a web designer and developer based in Chennai. I build websites and web apps for founders, creators and businesses: fast, bilingual, and made to turn visitors into conversations.",
     "ctaWork": "See the work",
     "ctaStart": "Start a project",
     "hint": "Move to scatter · click to draw a loop",
@@ -112,7 +112,7 @@
     "whatsapp": "WhatsApp",
     "email": "Email",
     "backToTop": "Back to top",
-    "made": "Made in Perambalur and Chennai",
+    "made": "Made in Chennai",
     "portraits": "Portraits made with Gemini.",
     "fonts": "Type: Clash Display and Satoshi (Fontshare), JetBrains Mono.",
     "settings": "Settings"
@@ -322,7 +322,7 @@
   "about": {
     "body": "I grew up in Perambalur and I'm in my third year of computer science at VIT Chennai. I design and build websites because I like the moment a stranger becomes a customer: the first scroll, the first tap, the first message. I care about the details people don't notice but feel, like a page that loads instantly on a cheap phone or a form that writes the message for you. I work in Tamil and English, with founders, creators and local businesses who want a site that welcomes people properly.",
     "based": "Based in",
-    "basedV": "Perambalur and Chennai, Tamil Nadu",
+    "basedV": "Chennai, Tamil Nadu",
     "study": "Studying",
     "studyV": "B.Tech Computer Science, VIT Chennai",
     "langs": "Languages",

@@ -1,7 +1,7 @@
 {
   "order": 1,
   "key": "adbrum",
-  "name": "Adbrum Properties",
+  "name": "Real Estate Listings",
   "palette": "adbrum",
   "kind": {
     "en": "Website · Real estate · Perambalur"
@@ -30,7 +30,7 @@
   },
   "cover": "adbrum/desktop-home.png",
   "coverAlt": {
-    "en": "Adbrum Properties home page: a warm illustrated street with the headline 'Homes and plots in Perambalur, with every document shown' and a search bar."
+    "en": "Real estate listings home page: a warm illustrated street with the headline 'Homes and plots in Perambalur, with every document shown' and a search bar."
   },
   "phone": "adbrum/phone-property.png",
   "phoneAlt": {

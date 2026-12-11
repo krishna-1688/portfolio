@@ -121,7 +121,8 @@ const rows = ([1, 2, 3, 4, 5] as const).map((n) => ({ n, ...s.services[`s${n}`] 
       // With a mouse, hover already opened it: a click must not close it again. Touch toggles.
       head.addEventListener('click', () => set(finePointer() || open !== r ? r : null));
       if (finePointer()) {
-        r.addEventListener('pointerenter', () => set(r));
+        // Only real pointer movement opens a row: rows sliding under a still cursor (while another collapses) must not.
+        head.addEventListener('pointermove', (e) => { if (e.movementX || e.movementY) set(r); });
         head.addEventListener('focus', () => set(r));
       }
     });

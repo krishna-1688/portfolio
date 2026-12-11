@@ -158,7 +158,7 @@ const lines = s.hero.titleSplit.split('|').map((l) => l.split(' '));
     if (img && !img.complete) img.addEventListener('load', go, { once: true }); else go();
   }
 
-  /* Greeting by time in Perambalur (IST). */
+  /* Greeting by time in Chennai (IST). */
   const el = document.querySelector<HTMLElement>('[data-greeting]');
   if (el) {
     const g = JSON.parse(el.dataset.greetings!) as Record<string, string>;
